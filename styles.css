@@ -1,0 +1,2941 @@
+/* ====================================================================
+   LEDGER — Personal Finance Tracker
+   Design system: a quiet, ledger/logbook aesthetic.
+   Poppins is used throughout — headings, body text, and tabular money
+   figures all share one typeface, set via --font-display/--font-body/
+   --font-mono (kept as three variables for easy retheming later, but
+   all three currently resolve to Poppins).
+   ==================================================================== */
+
+:root {
+  /* ---- Light theme (paper ledger) ---- */
+  --bg: #FAF8F3;
+  --bg-elevated: #FFFFFF;
+  --bg-subtle: #F1EDE3;
+  --ink: #2B2722;
+  --ink-soft: #6B6358;
+  --ink-faint: #A39C8E;
+  --hairline: #E2DCCC;
+  --hairline-strong: #C9C1AE;
+
+  --income: #2D6A4F;
+  --income-bg: #E6F0EA;
+  --expense: #BC4B3C;
+  --expense-bg: #F6E8E5;
+  --savings: #21577A;
+  --savings-bg: #E5EEF3;
+
+  --accent: #BC4B3C;
+  --focus-ring: #21577A;
+
+  --shadow-sm: 0 1px 2px rgba(43, 39, 34, 0.06);
+  --shadow-md: 0 4px 16px rgba(43, 39, 34, 0.08);
+  --shadow-lg: 0 12px 32px rgba(43, 39, 34, 0.14);
+
+  --radius-sm: 6px;
+  --radius-md: 10px;
+  --radius-lg: 16px;
+
+  --font-display: 'Poppins', -apple-system, BlinkMacSystemFont, sans-serif;
+  --font-body: 'Poppins', -apple-system, BlinkMacSystemFont, sans-serif;
+  --font-mono: 'Poppins', -apple-system, BlinkMacSystemFont, sans-serif;
+
+  color-scheme: light;
+
+  /* ---- v4: 3D depth + glassmorphism tokens (light) ---- */
+  --glass-bg: rgba(255, 255, 255, 0.6);
+  --glass-bg-strong: rgba(255, 255, 255, 0.78);
+  --glass-border: rgba(255, 255, 255, 0.9);
+  --glass-blur: 16px;
+  --glass-blur-strong: 24px;
+
+  --surface-highlight: rgba(255, 255, 255, 0.85);
+  --surface-edge-light: rgba(255, 255, 255, 0.7);
+  --surface-edge-dark: rgba(43, 39, 34, 0.06);
+
+  /* Layered "3D" shadow stacks: a tight contact shadow + a soft ambient one */
+  --depth-1: 0 1px 1px rgba(43, 39, 34, 0.05), 0 2px 4px rgba(43, 39, 34, 0.05), 0 8px 20px -4px rgba(43, 39, 34, 0.10);
+  --depth-2: 0 1px 1px rgba(43, 39, 34, 0.06), 0 4px 8px rgba(43, 39, 34, 0.07), 0 16px 32px -8px rgba(43, 39, 34, 0.16);
+  --depth-2-hover: 0 2px 2px rgba(43, 39, 34, 0.07), 0 8px 16px rgba(43, 39, 34, 0.09), 0 24px 48px -10px rgba(43, 39, 34, 0.22);
+  --depth-3: 0 2px 2px rgba(43, 39, 34, 0.08), 0 12px 24px rgba(43, 39, 34, 0.10), 0 32px 64px -12px rgba(43, 39, 34, 0.26);
+
+  --glow-income: 0 0 0 1px rgba(45, 106, 79, 0.12), 0 8px 24px -4px rgba(45, 106, 79, 0.22);
+  --glow-expense: 0 0 0 1px rgba(188, 75, 60, 0.12), 0 8px 24px -4px rgba(188, 75, 60, 0.22);
+  --glow-savings: 0 0 0 1px rgba(33, 87, 122, 0.12), 0 8px 24px -4px rgba(33, 87, 122, 0.22);
+  --glow-accent: 0 0 0 1px rgba(188, 75, 60, 0.14), 0 10px 28px -6px rgba(188, 75, 60, 0.28);
+
+  --ease-spring: cubic-bezier(0.22, 1, 0.36, 1);
+  --ease-out: cubic-bezier(0.16, 1, 0.3, 1);
+
+  /* Ambient mesh used behind the whole app so glass surfaces have something
+     soft and colorful to refract — kept low-contrast so it reads as light,
+     not as decoration competing with the content. */
+  --mesh-bg:
+    radial-gradient(900px circle at 8% -10%, rgba(188, 117, 90, 0.16), transparent 60%),
+    radial-gradient(800px circle at 100% 0%, rgba(33, 87, 122, 0.13), transparent 55%),
+    radial-gradient(1000px circle at 50% 100%, rgba(45, 106, 79, 0.10), transparent 60%);
+}
+
+[data-theme="dark"] {
+  /* True neutral charcoal scale — equal-ish R/G/B so it reads as dark,
+     not brown. A faint warm whisper (+1-2 on R) is kept only so white
+     text and the serif display face don't look sterile/blue. */
+  --bg: #0F1012;
+  --bg-elevated: #181A1D;
+  --bg-subtle: #202226;
+  --ink: #EDEEF0;
+  --ink-soft: #A8ACB3;
+  --ink-faint: #6B6F77;
+  --hairline: #2A2D32;
+  --hairline-strong: #393D44;
+
+  --income: #6FBF9A;
+  --income-bg: #16231D;
+  --expense: #E08573;
+  --expense-bg: #271A18;
+  --savings: #7FB3D5;
+  --savings-bg: #16222B;
+
+  --accent: #E08573;
+  --focus-ring: #7FB3D5;
+
+  --shadow-sm: 0 1px 2px rgba(0, 0, 0, 0.3);
+  --shadow-md: 0 4px 16px rgba(0, 0, 0, 0.35);
+  --shadow-lg: 0 12px 32px rgba(0, 0, 0, 0.45);
+
+  color-scheme: dark;
+
+  /* ---- v4: 3D depth + glassmorphism tokens (dark) ---- */
+  --glass-bg: rgba(24, 26, 29, 0.55);
+  --glass-bg-strong: rgba(24, 26, 29, 0.72);
+  --glass-border: rgba(255, 255, 255, 0.08);
+  --glass-blur: 16px;
+  --glass-blur-strong: 24px;
+
+  --surface-highlight: rgba(255, 255, 255, 0.06);
+  --surface-edge-light: rgba(255, 255, 255, 0.07);
+  --surface-edge-dark: rgba(0, 0, 0, 0.5);
+
+  --depth-1: 0 1px 1px rgba(0, 0, 0, 0.4), 0 2px 4px rgba(0, 0, 0, 0.35), 0 8px 20px -4px rgba(0, 0, 0, 0.5);
+  --depth-2: 0 1px 1px rgba(0, 0, 0, 0.45), 0 4px 10px rgba(0, 0, 0, 0.4), 0 18px 36px -8px rgba(0, 0, 0, 0.6);
+  --depth-2-hover: 0 2px 2px rgba(0, 0, 0, 0.5), 0 10px 20px rgba(0, 0, 0, 0.45), 0 28px 56px -10px rgba(0, 0, 0, 0.7);
+  --depth-3: 0 2px 2px rgba(0, 0, 0, 0.5), 0 14px 28px rgba(0, 0, 0, 0.5), 0 36px 72px -12px rgba(0, 0, 0, 0.75);
+
+  --glow-income: 0 0 0 1px rgba(111, 191, 154, 0.18), 0 0 28px -2px rgba(111, 191, 154, 0.35);
+  --glow-expense: 0 0 0 1px rgba(224, 133, 115, 0.18), 0 0 28px -2px rgba(224, 133, 115, 0.35);
+  --glow-savings: 0 0 0 1px rgba(127, 179, 213, 0.18), 0 0 28px -2px rgba(127, 179, 213, 0.35);
+  --glow-accent: 0 0 0 1px rgba(224, 133, 115, 0.2), 0 0 32px -2px rgba(224, 133, 115, 0.4);
+
+  --ease-spring: cubic-bezier(0.22, 1, 0.36, 1);
+  --ease-out: cubic-bezier(0.16, 1, 0.3, 1);
+
+  --mesh-bg:
+    radial-gradient(900px circle at 8% -10%, rgba(224, 133, 115, 0.10), transparent 60%),
+    radial-gradient(800px circle at 100% 0%, rgba(127, 179, 213, 0.09), transparent 55%),
+    radial-gradient(1000px circle at 50% 100%, rgba(111, 191, 154, 0.08), transparent 60%);
+}
+
+/* ---- Reset & base ---- */
+* { box-sizing: border-box; }
+html { scroll-behavior: smooth; }
+
+body {
+  margin: 0;
+  background: var(--mesh-bg), var(--bg);
+  background-attachment: fixed;
+  color: var(--ink);
+  font-family: var(--font-body);
+  font-size: 15px;
+  line-height: 1.5;
+  -webkit-font-smoothing: antialiased;
+  transition: background-color 0.4s ease, color 0.4s ease;
+}
+
+h1, h2, h3 { font-family: var(--font-display); font-weight: 600; margin: 0; }
+
+button, input, select { font-family: inherit; color: inherit; }
+
+a, button { cursor: pointer; }
+
+button, .icon-btn, .btn, input, select, .row-action-btn, .emi-status-btn, .view-switch-btn,
+.entry-tab, .sort-btn, .month-nav-btn {
+  transition: transform 0.2s var(--ease-out), box-shadow 0.25s var(--ease-out),
+    background-color 0.2s ease, border-color 0.2s ease, color 0.2s ease, filter 0.2s ease;
+}
+
+:focus-visible {
+  outline: 2px solid var(--focus-ring);
+  outline-offset: 2px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    transition-duration: 0.01ms !important;
+  }
+}
+
+/* ====================================================================
+   TOP BAR
+   ==================================================================== */
+.topbar {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  padding: 14px 32px;
+  background: var(--glass-bg-strong);
+  backdrop-filter: blur(var(--glass-blur)) saturate(1.4);
+  -webkit-backdrop-filter: blur(var(--glass-blur)) saturate(1.4);
+  border-bottom: 1px solid var(--glass-border);
+  box-shadow: var(--depth-1);
+  position: sticky;
+  top: 0;
+  z-index: 20;
+  transition: background-color 0.4s ease, box-shadow 0.3s ease;
+}
+
+/* Desktop order: brand, then controls (flex-grows to fill), then theme toggle.
+   Hamburger is mobile-only — hidden here, shown in the responsive block below. */
+.hamburger-btn { display: none; }
+
+.topbar__brand { order: 1; }
+.topbar__controls { order: 2; flex: 1; justify-content: flex-end; }
+.theme-toggle { order: 3; }
+
+.topbar__brand { display: flex; align-items: center; gap: 13px; }
+
+.brand-mark {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 40px;
+  height: 40px;
+  flex-shrink: 0;
+  border-radius: 12px;
+  background: linear-gradient(150deg, var(--bg-subtle), var(--bg-elevated));
+  box-shadow: inset 0 1px 1px var(--surface-edge-light), inset 0 -1px 2px var(--surface-edge-dark), var(--depth-1);
+  color: var(--accent);
+  transition: transform 0.4s var(--ease-spring), box-shadow 0.3s ease;
+}
+
+.brand-mark svg { width: 23px; height: 23px; }
+
+.topbar__brand:hover .brand-mark {
+  transform: rotate(-4deg) scale(1.06);
+  box-shadow: inset 0 1px 1px var(--surface-edge-light), inset 0 -1px 2px var(--surface-edge-dark), var(--depth-1), var(--glow-accent);
+}
+
+.brand-text h1 {
+  font-size: 21px;
+  letter-spacing: -0.01em;
+  line-height: 1.1;
+}
+
+.brand-text p {
+  margin: 2px 0 0;
+  font-size: 11px;
+  color: var(--ink-faint);
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  font-weight: 600;
+}
+
+.topbar__controls {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+
+/* Month selector styled like a ledger tab control */
+.month-control {
+  display: flex;
+  align-items: center;
+  background: var(--bg-subtle);
+  border: 1px solid var(--hairline-strong);
+  border-radius: var(--radius-md);
+  overflow: hidden;
+}
+
+.month-control select {
+  border: none;
+  background: transparent;
+  padding: 9px 6px;
+  font-weight: 600;
+  font-size: 14px;
+  color: var(--ink);
+  appearance: none;
+  text-align: center;
+  min-width: 150px;
+  cursor: pointer;
+}
+
+.month-nav-btn {
+  border: none;
+  background: transparent;
+  width: 32px;
+  height: 36px;
+  font-size: 16px;
+  color: var(--ink-soft);
+  transition: background-color 0.15s ease, color 0.15s ease;
+}
+
+.month-nav-btn:hover { background: var(--hairline); color: var(--ink); }
+
+.icon-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 9px 14px;
+  border: 1px solid var(--hairline-strong);
+  background: var(--bg-elevated);
+  background-image: linear-gradient(180deg, var(--surface-highlight), transparent 40%);
+  border-radius: var(--radius-md);
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--ink);
+  box-shadow: var(--depth-1);
+}
+
+.icon-btn:hover { border-color: var(--accent); transform: translateY(-2px); box-shadow: var(--depth-2-hover); }
+.icon-btn:active { transform: translateY(0); box-shadow: var(--depth-1); }
+
+.theme-toggle { padding: 9px; position: relative; }
+.theme-toggle svg { width: 18px; height: 18px; transition: transform 0.4s var(--ease-spring); }
+.theme-toggle:hover svg { transform: rotate(15deg) scale(1.08); }
+.theme-toggle .icon-moon { display: none; }
+[data-theme="dark"] .theme-toggle .icon-sun { display: none; }
+[data-theme="dark"] .theme-toggle .icon-moon { display: block; }
+
+/* ====================================================================
+   APP LAYOUT
+   ==================================================================== */
+.app {
+  max-width: 1180px;
+  margin: 0 auto;
+  padding: 28px 32px 60px;
+  display: flex;
+  flex-direction: column;
+  gap: 32px;
+}
+
+/* ====================================================================
+   SUMMARY CARDS
+   ==================================================================== */
+.summary {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 16px;
+}
+
+/* Debt dashboard has 4 cards instead of 3 — same card styling, wider grid */
+.summary.debt-summary {
+  grid-template-columns: repeat(4, 1fr);
+}
+
+.summary-card {
+  background: var(--glass-bg-strong);
+  backdrop-filter: blur(var(--glass-blur));
+  -webkit-backdrop-filter: blur(var(--glass-blur));
+  border: 1px solid var(--glass-border);
+  border-left: 4px solid var(--hairline-strong);
+  border-radius: var(--radius-lg);
+  padding: 20px 22px;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  box-shadow: var(--depth-2);
+  animation: rise 0.4s var(--ease-out) backwards;
+  position: relative;
+  overflow: hidden;
+  transition: transform 0.35s var(--ease-spring), box-shadow 0.35s var(--ease-out), border-color 0.3s ease;
+}
+
+/* Glass sheen: a soft diagonal highlight baked into the top of the card */
+.summary-card::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(135deg, var(--surface-highlight) 0%, transparent 45%);
+  opacity: 0.6;
+  pointer-events: none;
+}
+
+.summary-card:hover {
+  transform: translateY(-4px) scale(1.012);
+  box-shadow: var(--depth-2-hover);
+}
+
+.summary-card--income { border-left-color: var(--income); }
+.summary-card--income:hover { box-shadow: var(--depth-2-hover), var(--glow-income); }
+.summary-card--expense { border-left-color: var(--expense); }
+.summary-card--expense:hover { box-shadow: var(--depth-2-hover), var(--glow-expense); }
+.summary-card--savings { border-left-color: var(--savings); }
+.summary-card--savings:hover { box-shadow: var(--depth-2-hover), var(--glow-savings); }
+
+.summary-card__label {
+  font-size: 12px;
+  font-weight: 600;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--ink-faint);
+  position: relative;
+  z-index: 1;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.summary-card__label svg {
+  width: 14px;
+  height: 14px;
+  flex-shrink: 0;
+  opacity: 0.85;
+}
+
+.summary-card__value {
+  font-family: var(--font-display);
+  font-size: 30px;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+  letter-spacing: -0.01em;
+  position: relative;
+  z-index: 1;
+}
+
+.summary-card--income .summary-card__value { color: var(--income); }
+.summary-card--expense .summary-card__value { color: var(--expense); }
+.summary-card--savings .summary-card__value { color: var(--savings); }
+
+.summary-card__meta {
+  font-size: 12.5px;
+  color: var(--ink-faint);
+}
+
+/* ====================================================================
+   CHARTS
+   ==================================================================== */
+.charts {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 16px;
+}
+
+.chart-card {
+  background: var(--bg-elevated);
+  border: 1px solid var(--hairline);
+  border-radius: var(--radius-lg);
+  padding: 20px 22px 14px;
+  box-shadow: var(--shadow-sm);
+}
+
+.chart-card h2 {
+  font-size: 15px;
+  font-weight: 600;
+  margin-bottom: 12px;
+}
+
+.chart-card__canvas-wrap {
+  position: relative;
+  height: 240px;
+}
+
+.chart-empty {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+  color: var(--ink-faint);
+  font-size: 13px;
+  margin: 0;
+}
+
+/* ====================================================================
+   ENTRY FORMS
+   ==================================================================== */
+.entry-section {
+  background: var(--bg-elevated);
+  border: 1px solid var(--hairline);
+  border-radius: var(--radius-lg);
+  box-shadow: var(--shadow-sm);
+  overflow: hidden;
+}
+
+.entry-tabs {
+  display: flex;
+  border-bottom: 1px solid var(--hairline);
+  background: var(--bg-subtle);
+}
+
+.entry-tab {
+  flex: 1;
+  border: none;
+  background: transparent;
+  padding: 14px;
+  font-size: 13.5px;
+  font-weight: 600;
+  color: var(--ink-faint);
+  letter-spacing: 0.02em;
+  border-bottom: 2px solid transparent;
+  transition: color 0.15s ease, border-color 0.15s ease;
+}
+
+.entry-tab:hover { color: var(--ink); }
+
+.entry-tab.is-active {
+  color: var(--accent);
+  border-bottom-color: var(--accent);
+  background: var(--bg-elevated);
+}
+
+.entry-form {
+  display: none;
+  padding: 22px;
+  animation: fade-in 0.25s ease;
+}
+
+.entry-form.is-active { display: block; }
+
+.form-row {
+  display: grid;
+  grid-template-columns: 150px 1fr 150px 1.4fr;
+  gap: 14px;
+  align-items: end;
+}
+
+.field { display: flex; flex-direction: column; gap: 6px; }
+.field--grow { grid-column: span 1; }
+
+.field label {
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--ink-soft);
+  letter-spacing: 0.02em;
+}
+
+.field input,
+.field select {
+  border: 1px solid var(--hairline-strong);
+  background: var(--bg);
+  border-radius: var(--radius-sm);
+  padding: 10px 12px;
+  font-size: 14px;
+  color: var(--ink);
+  transition: border-color 0.15s ease, box-shadow 0.15s ease;
+}
+
+.field input:focus,
+.field select:focus {
+  border-color: var(--focus-ring);
+  box-shadow: 0 0 0 3px color-mix(in srgb, var(--focus-ring) 18%, transparent);
+}
+
+.form-actions {
+  display: flex;
+  gap: 10px;
+  margin-top: 16px;
+}
+
+.btn {
+  border: none;
+  border-radius: var(--radius-sm);
+  padding: 10px 18px;
+  font-size: 13.5px;
+  font-weight: 600;
+  letter-spacing: 0.01em;
+  transition: transform 0.1s ease, box-shadow 0.15s ease, background-color 0.15s ease;
+}
+
+.btn--primary {
+  background: var(--accent);
+  color: #FFFFFF;
+  box-shadow: var(--shadow-sm);
+}
+
+.btn--primary:hover { box-shadow: var(--shadow-md); transform: translateY(-1px); }
+.btn--primary:active { transform: translateY(0); }
+
+.btn--ghost {
+  background: transparent;
+  border: 1px solid var(--hairline-strong);
+  color: var(--ink-soft);
+}
+
+.btn--ghost:hover { border-color: var(--ink-faint); color: var(--ink); }
+
+.btn--danger {
+  background: var(--expense);
+  color: #FFFFFF;
+}
+
+.btn--danger:hover { filter: brightness(1.08); }
+
+/* ====================================================================
+   TRANSACTION HISTORY
+   ==================================================================== */
+.history-section {
+  background: var(--bg-elevated);
+  border: 1px solid var(--hairline);
+  border-radius: var(--radius-lg);
+  box-shadow: var(--shadow-sm);
+  padding: 22px;
+}
+
+.history-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 12px;
+  margin-bottom: 16px;
+}
+
+.history-header h2 { font-size: 17px; }
+
+.history-controls {
+  display: flex;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.history-controls input,
+.history-controls select,
+.sort-btn {
+  border: 1px solid var(--hairline-strong);
+  background: var(--bg);
+  border-radius: var(--radius-sm);
+  padding: 8px 12px;
+  font-size: 13px;
+  color: var(--ink);
+}
+
+.history-controls input[type="search"] { min-width: 200px; }
+
+.sort-btn {
+  font-weight: 600;
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  transition: border-color 0.15s ease;
+}
+
+.sort-btn:hover { border-color: var(--accent); }
+
+.table-wrap { overflow-x: auto; }
+
+.history-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 13.5px;
+  min-width: 640px;
+}
+
+.history-table thead th {
+  text-align: left;
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--ink-faint);
+  padding: 0 10px 10px;
+  border-bottom: 1px solid var(--hairline-strong);
+}
+
+.th-amount { text-align: right; }
+.th-actions { text-align: right; }
+
+.history-table tbody tr {
+  border-bottom: 1px solid var(--hairline);
+  animation: fade-in 0.3s ease;
+}
+
+.history-table tbody tr:hover { background: var(--bg-subtle); }
+
+.history-table td {
+  padding: 11px 10px;
+  vertical-align: middle;
+  color: var(--ink);
+}
+
+.cell-amount {
+  font-family: var(--font-mono);
+  font-weight: 600;
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+}
+
+.cell-amount.is-income { color: var(--income); }
+.cell-amount.is-expense { color: var(--expense); }
+
+.type-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  padding: 3px 9px;
+  border-radius: 999px;
+}
+
+.type-badge.is-income { background: var(--income-bg); color: var(--income); }
+.type-badge.is-expense { background: var(--expense-bg); color: var(--expense); }
+
+.cell-notes {
+  color: var(--ink-soft);
+  max-width: 220px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.row-actions {
+  display: flex;
+  gap: 6px;
+  justify-content: flex-end;
+}
+
+.row-action-btn {
+  border: none;
+  background: transparent;
+  width: 28px;
+  height: 28px;
+  border-radius: var(--radius-sm);
+  font-size: 13px;
+  color: var(--ink-faint);
+  transition: background-color 0.15s ease, color 0.15s ease;
+}
+
+.row-action-btn:hover { background: var(--bg-subtle); color: var(--ink); }
+.row-action-btn.delete:hover { color: var(--expense); }
+.row-action-btn.edit:hover { color: var(--savings); }
+
+.table-empty {
+  display: none;
+  text-align: center;
+  padding: 36px 0;
+  color: var(--ink-faint);
+  font-size: 13.5px;
+}
+
+.table-empty.is-visible { display: block; }
+
+/* ====================================================================
+   FOOTER (v5)
+   ==================================================================== */
+.app-footer {
+  margin-top: 16px;
+  padding: 40px 32px 28px;
+  background: var(--glass-bg-strong);
+  backdrop-filter: blur(var(--glass-blur)) saturate(1.2);
+  -webkit-backdrop-filter: blur(var(--glass-blur)) saturate(1.2);
+  border-top: 1px solid var(--glass-border);
+  border-radius: var(--radius-lg) var(--radius-lg) 0 0;
+  box-shadow: var(--depth-2);
+  color: var(--ink-soft);
+  font-size: 13px;
+}
+
+.app-footer__top {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 24px;
+  padding-bottom: 28px;
+  border-bottom: 1px solid var(--hairline);
+}
+
+.app-footer__brand {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  flex-shrink: 0;
+}
+
+.app-footer__brand .brand-mark { width: 38px; height: 38px; }
+.app-footer__brand .brand-mark svg { width: 21px; height: 21px; }
+.app-footer__brand .brand-text h2 {
+  font-size: 18px;
+  letter-spacing: -0.01em;
+  color: var(--ink);
+}
+.app-footer__brand .brand-text p {
+  margin: 2px 0 0;
+  font-size: 11px;
+  color: var(--ink-faint);
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  font-weight: 600;
+}
+
+.app-footer__tagline {
+  max-width: 420px;
+  margin: 0;
+  line-height: 1.6;
+  color: var(--ink-soft);
+}
+
+.app-footer__columns {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 28px;
+  padding: 28px 0;
+  border-bottom: 1px solid var(--hairline);
+}
+
+.app-footer__col {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.app-footer__col-label {
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--ink-faint);
+  margin-bottom: 6px;
+}
+
+.app-footer__link {
+  display: inline-block;
+  text-align: left;
+  border: none;
+  background: none;
+  color: var(--ink-soft);
+  font-weight: 600;
+  font-size: 13.5px;
+  padding: 5px 0;
+  width: fit-content;
+}
+
+.app-footer__link:hover { color: var(--accent); transform: translateX(2px); }
+
+.app-footer__note {
+  margin: 0 0 6px;
+  line-height: 1.55;
+  color: var(--ink-faint);
+  font-size: 12.5px;
+}
+
+.app-footer__bottom {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding-top: 20px;
+}
+
+.app-footer__bottom p { margin: 0; font-size: 12px; color: var(--ink-faint); }
+.app-footer__bottom-tag { font-weight: 600; letter-spacing: 0.02em; }
+
+.link-btn {
+  border: none;
+  background: none;
+  color: var(--savings);
+  font-weight: 600;
+  text-decoration: underline;
+  font-size: inherit;
+  padding: 0;
+}
+
+@media (max-width: 760px) {
+  .app-footer { padding: 32px 20px 24px; }
+  .app-footer__top { flex-direction: column; }
+  .app-footer__columns { grid-template-columns: 1fr 1fr; gap: 24px 16px; }
+  .app-footer__bottom { flex-direction: column; align-items: flex-start; }
+}
+
+@media (max-width: 480px) {
+  .app-footer__columns { grid-template-columns: 1fr; }
+}
+
+/* ====================================================================
+   MODALS & TOAST
+   ==================================================================== */
+.modal-overlay {
+  position: fixed;
+  inset: 0;
+  background: rgba(20, 17, 13, 0.45);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  z-index: 100;
+  animation: fade-in 0.15s ease;
+  padding: 20px;
+}
+
+.modal-overlay[hidden] { display: none; }
+
+.modal {
+  background: var(--bg-elevated);
+  border-radius: var(--radius-lg);
+  padding: 24px;
+  max-width: 360px;
+  width: 100%;
+  box-shadow: var(--shadow-lg);
+  animation: rise 0.2s ease;
+}
+
+.modal h3 { font-size: 17px; margin-bottom: 8px; }
+.modal p { color: var(--ink-soft); font-size: 13.5px; margin: 0 0 18px; }
+.modal .field { margin-bottom: 18px; }
+
+.modal-actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: 10px;
+}
+
+.toast {
+  position: fixed;
+  bottom: 24px;
+  left: 50%;
+  transform: translateX(-50%);
+  background: var(--ink);
+  color: var(--bg);
+  padding: 11px 20px;
+  border-radius: var(--radius-md);
+  font-size: 13.5px;
+  font-weight: 600;
+  box-shadow: var(--shadow-lg);
+  z-index: 200;
+  animation: toast-in 0.25s ease;
+}
+
+.toast[hidden] { display: none; }
+
+@keyframes toast-in {
+  from { opacity: 0; transform: translateX(-50%) translateY(8px); }
+  to { opacity: 1; transform: translateX(-50%) translateY(0); }
+}
+
+@keyframes fade-in {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+
+@keyframes rise {
+  from { opacity: 0; transform: translateY(6px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+.summary-card:nth-child(1) { animation-delay: 0s; }
+.summary-card:nth-child(2) { animation-delay: 0.05s; }
+.summary-card:nth-child(3) { animation-delay: 0.1s; }
+
+/* ====================================================================
+   VIEW SWITCHER (Finance Tracker / Loan Management)
+   ==================================================================== */
+.view-switcher {
+  display: flex;
+  background: var(--bg-subtle);
+  border: 1px solid var(--hairline-strong);
+  border-radius: var(--radius-md);
+  padding: 3px;
+  gap: 2px;
+}
+
+.view-switch-btn {
+  border: none;
+  background: transparent;
+  padding: 8px 14px;
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--ink-faint);
+  border-radius: 7px;
+  transition: background-color 0.15s ease, color 0.15s ease;
+  white-space: nowrap;
+}
+
+.view-switch-btn:hover { color: var(--ink); }
+
+.view-switch-btn.is-active {
+  background: var(--bg-elevated);
+  color: var(--accent);
+  box-shadow: var(--shadow-sm);
+}
+
+.app-view { display: none; flex-direction: column; gap: 32px; }
+.app-view.is-active:not([hidden]) { display: flex; animation: fade-in 0.25s ease; }
+
+/* ====================================================================
+   DEBT-FREE PROGRESS CARD
+   ==================================================================== */
+.progress-card {
+  background: var(--bg-elevated);
+  border: 1px solid var(--hairline);
+  border-radius: var(--radius-lg);
+  padding: 22px;
+  box-shadow: var(--shadow-sm);
+}
+
+.progress-card__header {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  margin-bottom: 14px;
+}
+
+.progress-card__header h2 { font-size: 17px; }
+
+.progress-card__percent {
+  font-family: var(--font-display);
+  font-size: 24px;
+  font-weight: 600;
+  color: var(--income);
+}
+
+.progress-bar-track {
+  width: 100%;
+  height: 14px;
+  background: var(--bg-subtle);
+  border: 1px solid var(--hairline-strong);
+  border-radius: 999px;
+  overflow: hidden;
+}
+
+.progress-bar-fill {
+  height: 100%;
+  background: linear-gradient(90deg, var(--savings), var(--income));
+  border-radius: 999px;
+  transition: width 0.5s ease;
+}
+
+.progress-card__labels {
+  display: flex;
+  justify-content: space-between;
+  margin-top: 12px;
+  font-size: 12.5px;
+  color: var(--ink-faint);
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.progress-card__labels strong {
+  font-family: var(--font-mono);
+  color: var(--ink);
+  font-weight: 600;
+}
+
+/* ====================================================================
+   FINANCIAL INSIGHTS GRID
+   ==================================================================== */
+.insights-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+  gap: 14px;
+}
+
+.insight-card {
+  background: var(--bg-elevated);
+  border: 1px solid var(--hairline);
+  border-radius: var(--radius-md);
+  padding: 16px 18px;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  box-shadow: var(--shadow-sm);
+  animation: rise 0.4s ease backwards;
+}
+
+.insight-card__icon {
+  font-size: 18px;
+  margin-bottom: 2px;
+}
+
+.insight-card__label {
+  font-size: 11.5px;
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: var(--ink-faint);
+}
+
+.insight-card__value {
+  font-family: var(--font-display);
+  font-size: 18px;
+  font-weight: 600;
+  color: var(--ink);
+}
+
+/* ====================================================================
+   MONTHLY FINANCIAL SUMMARY
+   ==================================================================== */
+.monthly-summary-card { padding: 22px; }
+
+.muted-label {
+  font-family: var(--font-body);
+  font-size: 12.5px;
+  font-weight: 500;
+  color: var(--ink-faint);
+  margin-left: 6px;
+}
+
+.monthly-summary-grid {
+  display: flex;
+  flex-direction: column;
+  margin-top: 8px;
+}
+
+.monthly-summary-row {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 11px 2px;
+  border-bottom: 1px solid var(--hairline);
+  font-size: 14px;
+}
+
+.monthly-summary-row span:first-child { color: var(--ink-soft); }
+
+.monthly-summary-row .cell-amount { font-size: 15px; }
+
+.monthly-summary-row--total {
+  border-bottom: none;
+  border-top: 2px solid var(--hairline-strong);
+  margin-top: 4px;
+  padding-top: 14px;
+}
+
+.monthly-summary-row--total span:first-child {
+  color: var(--ink);
+  font-weight: 600;
+}
+
+.monthly-summary-row--total .cell-amount {
+  font-size: 19px;
+  font-family: var(--font-display);
+}
+
+/* ====================================================================
+   THREE-COLUMN CHART GRID (debt charts)
+   ==================================================================== */
+.charts--three {
+  grid-template-columns: repeat(3, 1fr);
+}
+
+/* ====================================================================
+   LOAN FORM (wider grid than income/expense)
+   ==================================================================== */
+.form-row--loan {
+  grid-template-columns: repeat(4, 1fr);
+}
+
+/* ====================================================================
+   EMI TRACKING LIST
+   ==================================================================== */
+.emi-month-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-bottom: 16px;
+}
+
+.emi-month-header h3 {
+  font-size: 16px;
+  font-weight: 600;
+}
+
+.emi-list {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.emi-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 14px 16px;
+  background: var(--bg-subtle);
+  border: 1px solid var(--hairline);
+  border-radius: var(--radius-md);
+  flex-wrap: wrap;
+  animation: fade-in 0.3s ease;
+}
+
+.emi-row__info { display: flex; flex-direction: column; gap: 2px; min-width: 140px; }
+.emi-row__name { font-weight: 600; font-size: 14px; }
+.emi-row__type { font-size: 12px; color: var(--ink-faint); }
+
+.emi-row__amount {
+  font-family: var(--font-mono);
+  font-weight: 600;
+  font-size: 14.5px;
+  color: var(--expense);
+  min-width: 100px;
+}
+
+.emi-status-btn {
+  border: 1px solid var(--hairline-strong);
+  background: var(--bg-elevated);
+  border-radius: 999px;
+  padding: 7px 16px;
+  font-size: 12.5px;
+  font-weight: 700;
+  letter-spacing: 0.03em;
+  text-transform: uppercase;
+  transition: background-color 0.15s ease, border-color 0.15s ease, color 0.15s ease;
+}
+
+.emi-status-btn.is-pending { color: var(--ink-faint); }
+.emi-status-btn.is-pending:hover { border-color: var(--income); color: var(--income); }
+
+.emi-status-btn.is-paid {
+  background: var(--income-bg);
+  border-color: var(--income);
+  color: var(--income);
+}
+
+/* ====================================================================
+   LOAN STATUS BADGES
+   ==================================================================== */
+.loan-status-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  padding: 3px 9px;
+  border-radius: 999px;
+}
+
+.loan-status-badge.is-active { background: var(--savings-bg); color: var(--savings); }
+.loan-status-badge.is-closed { background: var(--income-bg); color: var(--income); }
+
+/* ====================================================================
+   RESPONSIVE — Loan Management additions
+   ==================================================================== */
+@media (max-width: 900px) {
+  .charts--three { grid-template-columns: 1fr; }
+  .form-row--loan { grid-template-columns: 1fr 1fr; }
+}
+
+@media (max-width: 720px) {
+  .view-switcher { order: -1; width: 100%; }
+  .view-switch-btn { flex: 1; text-align: center; }
+  .insights-grid { grid-template-columns: 1fr 1fr; }
+  .form-row--loan { grid-template-columns: 1fr; }
+  .progress-card__labels { font-size: 11.5px; }
+  .emi-row { flex-direction: column; align-items: stretch; }
+  .emi-row__amount { order: 2; }
+  .emi-status-btn { order: 3; align-self: flex-start; }
+}
+
+@media (max-width: 480px) {
+  .insights-grid { grid-template-columns: 1fr; }
+}
+
+/* ====================================================================
+   RESPONSIVE (original)
+   ==================================================================== */
+@media (max-width: 900px) {
+  .charts { grid-template-columns: 1fr; }
+  .form-row { grid-template-columns: 1fr 1fr; }
+  .field--grow { grid-column: span 2; }
+  .summary.debt-summary { grid-template-columns: 1fr 1fr; }
+}
+
+@media (max-width: 720px) {
+  .topbar { padding: 14px 16px; }
+  .brand-text p { display: none; }
+  .app { padding: 20px 16px 48px; gap: 24px; }
+  .summary { grid-template-columns: 1fr; }
+  .summary.debt-summary { grid-template-columns: 1fr; }
+  .summary-card__value { font-size: 26px; }
+  .form-row { grid-template-columns: 1fr; }
+  .field--grow { grid-column: span 1; }
+  .history-header { flex-direction: column; align-items: stretch; }
+  .history-controls { flex-direction: column; }
+  .history-controls input[type="search"] { min-width: 0; }
+  .month-control select { min-width: 110px; font-size: 13px; }
+  .icon-btn span:not([aria-hidden]) { display: none; }
+}
+
+@media (max-width: 480px) {
+  .summary-card__value { font-size: 22px; }
+  .history-table { min-width: 560px; }
+}
+
+/* ====================================================================
+   ====================================================================
+   PLANNING & ACHIEVEMENTS (v3 addition)
+   Reuses existing tokens (--income/--expense/--savings/--accent etc.)
+   and existing card/form/table patterns. Nothing above this banner
+   is touched.
+   ==================================================================== 
+   ==================================================================== */
+
+/* ----------------------------------------------------------------
+   PLANNER CARD (Debt-Free Planner / Net Worth / Emergency Fund / Export)
+   ---------------------------------------------------------------- */
+.planner-card {
+  background: var(--bg-elevated);
+  border: 1px solid var(--hairline);
+  border-radius: var(--radius-lg);
+  padding: 22px;
+  box-shadow: var(--shadow-sm);
+}
+
+.planner-card__header { margin-bottom: 16px; }
+.planner-card__header h2 { font-size: 17px; }
+.planner-card__header p { margin: 4px 0 0; }
+
+.planner-grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 14px;
+  align-items: end;
+}
+
+.planner-grid--4 { grid-template-columns: repeat(4, 1fr); }
+
+.planner-result {
+  margin-top: 18px;
+}
+
+.planner-result__headline {
+  font-family: var(--font-display);
+  font-size: 20px;
+  font-weight: 600;
+  color: var(--income);
+  margin: 0 0 14px;
+  padding: 14px 18px;
+  background: var(--income-bg);
+  border-radius: var(--radius-md);
+}
+
+.planner-result__stats {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 14px;
+}
+
+.planner-stat {
+  background: var(--bg-subtle);
+  border: 1px solid var(--hairline);
+  border-radius: var(--radius-md);
+  padding: 14px 16px;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.planner-stat__label {
+  font-size: 11.5px;
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: var(--ink-faint);
+}
+
+.planner-stat__value {
+  font-family: var(--font-display);
+  font-size: 19px;
+  font-weight: 600;
+}
+
+/* ----------------------------------------------------------------
+   WHAT-IF SCENARIO SIMULATOR
+   ---------------------------------------------------------------- */
+.scenario-inputs {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 14px;
+  margin-bottom: 18px;
+}
+
+.scenario-inputs .field input { font-family: var(--font-mono); }
+
+.scenario-cards {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 14px;
+}
+
+.scenario-card {
+  border: 1px solid var(--hairline);
+  border-radius: var(--radius-md);
+  padding: 16px 18px;
+  background: var(--bg-subtle);
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  animation: rise 0.35s ease backwards;
+  position: relative;
+}
+
+.scenario-card.is-best {
+  border-color: var(--income);
+  background: var(--income-bg);
+}
+
+.scenario-card__label {
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: var(--ink-faint);
+}
+
+.scenario-card.is-best .scenario-card__label { color: var(--income); }
+
+.scenario-card__date {
+  font-family: var(--font-display);
+  font-size: 17px;
+  font-weight: 600;
+}
+
+.scenario-card__meta {
+  font-size: 12.5px;
+  color: var(--ink-soft);
+}
+
+.scenario-card__badge {
+  align-self: flex-start;
+  font-size: 10.5px;
+  font-weight: 700;
+  letter-spacing: 0.03em;
+  text-transform: uppercase;
+  padding: 3px 8px;
+  border-radius: 999px;
+  background: var(--income);
+  color: #FFFFFF;
+}
+
+/* ----------------------------------------------------------------
+   RECEIVABLES / BORROWINGS forms (6-col row)
+   ---------------------------------------------------------------- */
+.form-row--receivable {
+  grid-template-columns: 1.2fr 1fr 1fr 1fr 1fr 1.4fr;
+}
+
+.receivables-summary { grid-template-columns: 1fr; margin-bottom: 18px; }
+.receivables-summary .summary-card { max-width: 320px; }
+.receivables-controls { margin: 0 0 16px; }
+
+.status-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.03em;
+  text-transform: uppercase;
+  padding: 3px 9px;
+  border-radius: 999px;
+}
+
+.status-badge.is-pending { background: var(--savings-bg); color: var(--savings); }
+.status-badge.is-partial { background: var(--expense-bg); color: var(--expense); }
+.status-badge.is-returned,
+.status-badge.is-repaid { background: var(--income-bg); color: var(--income); }
+
+/* ----------------------------------------------------------------
+   NET WORTH BREAKDOWN
+   ---------------------------------------------------------------- */
+.networth-breakdown {
+  margin-top: 20px;
+  display: grid;
+  grid-template-columns: 1fr 1fr 1fr;
+  gap: 14px;
+}
+
+.networth-stat {
+  background: var(--bg-subtle);
+  border: 1px solid var(--hairline);
+  border-radius: var(--radius-md);
+  padding: 16px 18px;
+  text-align: center;
+}
+
+.networth-stat__label {
+  font-size: 11.5px;
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: var(--ink-faint);
+  display: block;
+  margin-bottom: 6px;
+}
+
+.networth-stat__value {
+  font-family: var(--font-display);
+  font-size: 24px;
+  font-weight: 600;
+}
+
+.networth-stat__value.is-positive { color: var(--income); }
+.networth-stat__value.is-negative { color: var(--expense); }
+
+/* ----------------------------------------------------------------
+   GOALS
+   ---------------------------------------------------------------- */
+.goals-grid {
+  padding: 0 22px 22px;
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+  gap: 14px;
+}
+
+.goal-card {
+  border: 1px solid var(--hairline);
+  border-radius: var(--radius-md);
+  padding: 16px 18px;
+  background: var(--bg-subtle);
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  animation: rise 0.35s ease backwards;
+}
+
+.goal-card.is-achieved { border-color: var(--income); background: var(--income-bg); }
+
+.goal-card__header {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: 8px;
+}
+
+.goal-card__name { font-weight: 600; font-size: 14.5px; }
+.goal-card__percent {
+  font-family: var(--font-mono);
+  font-weight: 700;
+  font-size: 13px;
+  color: var(--income);
+}
+
+.goal-card__bar-track {
+  width: 100%;
+  height: 8px;
+  background: var(--bg);
+  border: 1px solid var(--hairline-strong);
+  border-radius: 999px;
+  overflow: hidden;
+}
+
+.goal-card__bar-fill {
+  height: 100%;
+  background: linear-gradient(90deg, var(--savings), var(--income));
+  border-radius: 999px;
+  transition: width 0.5s ease;
+}
+
+.goal-card__meta {
+  display: flex;
+  justify-content: space-between;
+  font-size: 12px;
+  color: var(--ink-faint);
+}
+
+.goal-card__actions {
+  display: flex;
+  gap: 6px;
+  justify-content: flex-end;
+  margin-top: 2px;
+}
+
+/* ----------------------------------------------------------------
+   FINANCIAL HEALTH SCORE
+   ---------------------------------------------------------------- */
+.health-score-card {
+  background: var(--bg-elevated);
+  border: 1px solid var(--hairline);
+  border-radius: var(--radius-lg);
+  padding: 24px;
+  box-shadow: var(--shadow-sm);
+  display: flex;
+  align-items: center;
+  gap: 28px;
+}
+
+.health-score-card__ring {
+  width: 110px;
+  height: 110px;
+  border-radius: 50%;
+  background: conic-gradient(var(--income) calc(var(--score-pct, 0) * 1%), var(--bg-subtle) 0);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  position: relative;
+}
+
+.health-score-card__ring::before {
+  content: '';
+  position: absolute;
+  inset: 9px;
+  border-radius: 50%;
+  background: var(--bg-elevated);
+}
+
+.health-score-card__number {
+  font-family: var(--font-display);
+  font-size: 30px;
+  font-weight: 700;
+  position: relative;
+  z-index: 1;
+}
+
+.health-score-card__max {
+  font-size: 13px;
+  color: var(--ink-faint);
+  position: relative;
+  z-index: 1;
+  margin-left: 2px;
+  align-self: flex-end;
+  margin-bottom: 6px;
+}
+
+.health-score-card__details h2 { font-size: 17px; margin-bottom: 8px; }
+
+.health-score-badge {
+  display: inline-flex;
+  font-size: 11.5px;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  padding: 4px 10px;
+  border-radius: 999px;
+  background: var(--savings-bg);
+  color: var(--savings);
+  margin-bottom: 10px;
+}
+
+.health-score-badge.is-poor { background: var(--expense-bg); color: var(--expense); }
+.health-score-badge.is-average { background: var(--savings-bg); color: var(--savings); }
+.health-score-badge.is-good { background: var(--income-bg); color: var(--income); }
+.health-score-badge.is-excellent { background: var(--income-bg); color: var(--income); }
+
+.health-score-suggestions {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+  font-size: 13px;
+  color: var(--ink-soft);
+}
+
+.health-score-suggestions li::before { content: '— '; color: var(--ink-faint); }
+
+/* ----------------------------------------------------------------
+   COUNTDOWN CARD (Financial Freedom Countdown)
+   ---------------------------------------------------------------- */
+.countdown-card {
+  background: linear-gradient(135deg, var(--savings-bg), var(--income-bg));
+  border: 1px solid var(--hairline);
+  border-radius: var(--radius-lg);
+  padding: 26px;
+  box-shadow: var(--shadow-md);
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: center;
+  gap: 20px;
+}
+
+.countdown-card__main h2 { font-size: 19px; margin-bottom: 6px; }
+.countdown-card__main p { max-width: 360px; }
+
+.countdown-card__stats {
+  display: flex;
+  gap: 24px;
+}
+
+.countdown-stat { text-align: center; }
+
+.countdown-stat__value {
+  display: block;
+  font-family: var(--font-display);
+  font-size: 32px;
+  font-weight: 700;
+  color: var(--income);
+}
+
+.countdown-stat__label {
+  font-size: 11.5px;
+  font-weight: 600;
+  letter-spacing: 0.03em;
+  text-transform: uppercase;
+  color: var(--ink-soft);
+}
+
+/* ----------------------------------------------------------------
+   MOTIVATION BANNER
+   ---------------------------------------------------------------- */
+.motivation-banner {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.motivation-line {
+  background: var(--bg-elevated);
+  border: 1px solid var(--hairline);
+  border-left: 4px solid var(--accent);
+  border-radius: var(--radius-md);
+  padding: 14px 18px;
+  font-size: 14px;
+  font-weight: 500;
+  box-shadow: var(--shadow-sm);
+  animation: rise 0.35s ease backwards;
+}
+
+/* ----------------------------------------------------------------
+   PERSONAL FINANCE SCOREBOARD
+   ---------------------------------------------------------------- */
+.scoreboard {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(160px, 1fr));
+  gap: 14px;
+}
+
+.scoreboard-tile {
+  background: var(--bg-elevated);
+  border: 1px solid var(--hairline);
+  border-radius: var(--radius-md);
+  padding: 16px 18px;
+  text-align: center;
+  box-shadow: var(--shadow-sm);
+  animation: rise 0.4s ease backwards;
+}
+
+.scoreboard-tile__label {
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: var(--ink-faint);
+  display: block;
+  margin-bottom: 6px;
+}
+
+.scoreboard-tile__value {
+  font-family: var(--font-display);
+  font-size: 21px;
+  font-weight: 600;
+}
+
+/* ----------------------------------------------------------------
+   STREAKS
+   ---------------------------------------------------------------- */
+.streaks-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+  gap: 14px;
+}
+
+.streak-card {
+  background: var(--bg-elevated);
+  border: 1px solid var(--hairline);
+  border-radius: var(--radius-lg);
+  padding: 18px 20px;
+  box-shadow: var(--shadow-sm);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.streak-card__icon { display: inline-flex; }
+
+.streak-card__label {
+  font-size: 12.5px;
+  color: var(--ink-soft);
+  font-weight: 600;
+}
+
+.streak-card__current {
+  font-family: var(--font-display);
+  font-size: 24px;
+  font-weight: 700;
+  color: var(--income);
+}
+
+.streak-card__best {
+  font-size: 11.5px;
+  color: var(--ink-faint);
+}
+
+/* ----------------------------------------------------------------
+   MILESTONE BADGES
+   ---------------------------------------------------------------- */
+.badges-grid {
+  padding: 0 22px 22px;
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+  gap: 14px;
+}
+
+.badge-card {
+  border: 1px solid var(--hairline);
+  border-radius: var(--radius-md);
+  padding: 16px 18px;
+  text-align: center;
+  background: var(--bg-subtle);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 6px;
+  transition: opacity 0.2s ease, filter 0.2s ease;
+}
+
+.badge-card.is-locked { opacity: 0.45; filter: grayscale(0.6); }
+.badge-card.is-earned { background: var(--income-bg); border-color: var(--income); animation: rise 0.4s ease backwards; }
+
+.badge-card__icon { display: inline-flex; }
+.badge-card__title { font-size: 13px; font-weight: 700; }
+.badge-card__date { font-size: 11.5px; color: var(--ink-faint); }
+
+/* ----------------------------------------------------------------
+   MONTHLY VICTORY CARD
+   ---------------------------------------------------------------- */
+.victory-card {
+  background: var(--bg-elevated);
+  border: 1px solid var(--hairline);
+  border-radius: var(--radius-lg);
+  padding: 22px;
+  box-shadow: var(--shadow-sm);
+}
+
+.victory-list {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.victory-list li {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  font-size: 14px;
+  padding: 10px 14px;
+  background: var(--income-bg);
+  color: var(--income);
+  border-radius: var(--radius-md);
+  font-weight: 600;
+  animation: rise 0.3s ease backwards;
+}
+
+.victory-list li.is-neutral { background: var(--bg-subtle); color: var(--ink-soft); }
+
+/* ----------------------------------------------------------------
+   DEBT-FREE JOURNEY TIMELINE
+   ---------------------------------------------------------------- */
+.timeline {
+  padding: 0 22px 22px;
+  position: relative;
+}
+
+.timeline-item {
+  display: flex;
+  gap: 16px;
+  padding-bottom: 22px;
+  position: relative;
+}
+
+.timeline-item:not(:last-child)::before {
+  content: '';
+  position: absolute;
+  left: 5px;
+  top: 16px;
+  bottom: 0;
+  width: 2px;
+  background: var(--hairline-strong);
+}
+
+.timeline-item__dot {
+  width: 12px;
+  height: 12px;
+  border-radius: 50%;
+  background: var(--accent);
+  margin-top: 4px;
+  flex-shrink: 0;
+  box-shadow: 0 0 0 3px var(--bg-elevated);
+  z-index: 1;
+}
+
+.timeline-item__dot.is-closure { background: var(--income); }
+.timeline-item__dot.is-milestone { background: var(--savings); }
+
+.timeline-item__content { display: flex; flex-direction: column; gap: 2px; }
+.timeline-item__date {
+  font-size: 11.5px;
+  font-weight: 700;
+  letter-spacing: 0.03em;
+  text-transform: uppercase;
+  color: var(--ink-faint);
+}
+.timeline-item__label { font-size: 14px; font-weight: 600; }
+
+/* ----------------------------------------------------------------
+   YEAR-END REVIEW REPORT CARD
+   ---------------------------------------------------------------- */
+.report-card {
+  background: var(--bg-elevated);
+  border: 1px solid var(--hairline);
+  border-radius: var(--radius-lg);
+  padding: 24px;
+  box-shadow: var(--shadow-md);
+}
+
+.report-card__header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 18px;
+}
+
+.report-card__header h2 { font-size: 18px; }
+
+.report-card__header select {
+  border: 1px solid var(--hairline-strong);
+  background: var(--bg-subtle);
+  border-radius: var(--radius-sm);
+  padding: 7px 10px;
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--ink);
+}
+
+.report-card__grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+  gap: 14px;
+  margin-bottom: 18px;
+}
+
+.report-card__tile {
+  background: var(--bg-subtle);
+  border: 1px solid var(--hairline);
+  border-radius: var(--radius-md);
+  padding: 14px 16px;
+}
+
+.report-card__tile-label {
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: var(--ink-faint);
+  display: block;
+  margin-bottom: 6px;
+}
+
+.report-card__tile-value {
+  font-family: var(--font-display);
+  font-size: 19px;
+  font-weight: 600;
+}
+
+.report-card__achievement {
+  margin: 0;
+  padding: 14px 18px;
+  background: linear-gradient(135deg, var(--income-bg), var(--savings-bg));
+  border-radius: var(--radius-md);
+  font-weight: 600;
+  font-size: 14px;
+  color: var(--ink);
+}
+
+/* ----------------------------------------------------------------
+   CELEBRATION MODAL (loan closure / milestone)
+   ---------------------------------------------------------------- */
+.celebration-modal {
+  max-width: 400px;
+  text-align: center;
+  position: relative;
+  overflow: hidden;
+}
+
+.celebration-modal__emoji {
+  font-size: 48px;
+  display: block;
+  margin-bottom: 8px;
+  animation: pop-in 0.4s ease;
+}
+
+.celebration-modal__loan-name {
+  font-family: var(--font-display);
+  font-size: 17px;
+  font-weight: 600;
+  color: var(--ink) !important;
+  margin-bottom: 16px !important;
+}
+
+.celebration-modal__stats {
+  display: flex;
+  justify-content: center;
+  gap: 28px;
+  margin-bottom: 16px;
+}
+
+.celebration-modal__stats > div { display: flex; flex-direction: column; gap: 4px; }
+.celebration-modal__stats strong {
+  font-family: var(--font-mono);
+  font-size: 15px;
+  color: var(--income);
+}
+
+.celebration-modal__badge {
+  display: inline-block;
+  font-size: 12.5px;
+  font-weight: 700;
+  padding: 6px 14px;
+  border-radius: 999px;
+  background: var(--income-bg);
+  color: var(--income);
+  margin-bottom: 18px;
+}
+
+.celebration-modal .modal-actions { justify-content: center; }
+
+.celebration-modal__confetti {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  overflow: hidden;
+}
+
+.confetti-piece {
+  position: absolute;
+  top: -10px;
+  width: 8px;
+  height: 14px;
+  opacity: 0.9;
+  animation: confetti-fall 1.8s ease-in forwards;
+}
+
+@keyframes confetti-fall {
+  to { transform: translateY(420px) rotate(540deg); opacity: 0; }
+}
+
+@keyframes pop-in {
+  0% { transform: scale(0.5); opacity: 0; }
+  70% { transform: scale(1.1); }
+  100% { transform: scale(1); opacity: 1; }
+}
+
+/* ====================================================================
+   RESPONSIVE — Planning & Achievements additions
+   ==================================================================== */
+@media (max-width: 900px) {
+  .planner-grid { grid-template-columns: 1fr 1fr; }
+  .planner-grid--4 { grid-template-columns: 1fr 1fr; }
+  .planner-result__stats { grid-template-columns: 1fr; }
+  .scenario-inputs { grid-template-columns: 1fr; }
+  .scenario-cards { grid-template-columns: 1fr; }
+  .form-row--receivable { grid-template-columns: 1fr 1fr; }
+  .networth-breakdown { grid-template-columns: 1fr; }
+  .health-score-card { flex-direction: column; text-align: center; }
+  .countdown-card { flex-direction: column; align-items: flex-start; }
+  .countdown-card__stats { width: 100%; justify-content: space-between; gap: 12px; }
+}
+
+@media (max-width: 720px) {
+  .planner-grid { grid-template-columns: 1fr; }
+  .planner-grid--4 { grid-template-columns: 1fr; }
+  .form-row--receivable { grid-template-columns: 1fr; }
+  .countdown-card__stats { flex-wrap: wrap; }
+  .countdown-stat__value { font-size: 26px; }
+  .report-card__header { flex-direction: column; align-items: stretch; gap: 8px; }
+}
+
+/* ====================================================================
+   ====================================================================
+   V4 — RICH 3D, GLASSMORPHISM, SVG ICONS, DARK/LIGHT POLISH
+   Everything below this banner layers on top of the existing v1–v3
+   rules above (which remain the base layout/spacing/typography system).
+   Nothing above this banner is removed or restructured.
+   ==================================================================== 
+   ==================================================================== */
+
+/* ----------------------------------------------------------------
+   SVG ICON UTILITIES
+   ---------------------------------------------------------------- */
+.icon-svg {
+  width: 1em;
+  height: 1em;
+  display: inline-block;
+  vertical-align: -0.125em;
+  flex-shrink: 0;
+}
+
+.inline-icon {
+  display: inline-flex;
+  align-items: center;
+  margin-right: 6px;
+  width: 14px;
+  height: 14px;
+  vertical-align: -2px;
+}
+
+.inline-icon .icon-svg { width: 100%; height: 100%; }
+
+.badge-icon {
+  width: 11px;
+  height: 11px;
+  margin-right: 4px;
+  vertical-align: -1px;
+}
+
+/* Icon badge used for insight cards, goal/badge/streak icons — a soft
+   tinted circular plate behind the glyph, rather than a bare emoji */
+.icon-plate {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 38px;
+  height: 38px;
+  border-radius: 12px;
+  background: linear-gradient(145deg, var(--bg-subtle), var(--bg-elevated));
+  box-shadow: inset 0 1px 1px var(--surface-edge-light), inset 0 -1px 2px var(--surface-edge-dark), var(--depth-1);
+  color: var(--accent);
+  flex-shrink: 0;
+  transition: transform 0.3s var(--ease-spring), box-shadow 0.3s ease;
+}
+
+.icon-plate .icon-svg { width: 19px; height: 19px; }
+
+/* ----------------------------------------------------------------
+   INSIGHT CARDS — glass + 3D + icon plate
+   ---------------------------------------------------------------- */
+.insight-card {
+  background: var(--glass-bg);
+  backdrop-filter: blur(var(--glass-blur));
+  -webkit-backdrop-filter: blur(var(--glass-blur));
+  border: 1px solid var(--glass-border);
+  border-radius: var(--radius-md);
+  padding: 16px 18px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  box-shadow: var(--depth-1);
+  animation: rise 0.4s var(--ease-out) backwards;
+  position: relative;
+  overflow: hidden;
+  transition: transform 0.3s var(--ease-spring), box-shadow 0.3s ease;
+}
+
+.insight-card::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(135deg, var(--surface-highlight) 0%, transparent 50%);
+  opacity: 0.5;
+  pointer-events: none;
+}
+
+.insight-card:hover {
+  transform: translateY(-3px);
+  box-shadow: var(--depth-2-hover);
+}
+
+.insight-card__icon {
+  font-size: 18px;
+  margin-bottom: 2px;
+  position: relative;
+  z-index: 1;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 34px;
+  height: 34px;
+  border-radius: 10px;
+  background: linear-gradient(145deg, var(--bg-subtle), var(--bg-elevated));
+  box-shadow: inset 0 1px 1px var(--surface-edge-light), inset 0 -1px 2px var(--surface-edge-dark);
+  color: var(--accent);
+}
+
+.insight-card__icon .icon-svg { width: 17px; height: 17px; }
+
+.insight-card__label,
+.insight-card__value { position: relative; z-index: 1; }
+
+/* ----------------------------------------------------------------
+   CHART CARDS — glass + depth
+   ---------------------------------------------------------------- */
+.chart-card {
+  background: var(--glass-bg-strong);
+  backdrop-filter: blur(var(--glass-blur));
+  -webkit-backdrop-filter: blur(var(--glass-blur));
+  border: 1px solid var(--glass-border);
+  border-radius: var(--radius-lg);
+  padding: 20px 22px 14px;
+  box-shadow: var(--depth-2);
+  position: relative;
+  overflow: hidden;
+  transition: box-shadow 0.3s ease, transform 0.3s var(--ease-spring);
+}
+
+.chart-card::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(135deg, var(--surface-highlight) 0%, transparent 40%);
+  opacity: 0.45;
+  pointer-events: none;
+}
+
+.chart-card:hover { box-shadow: var(--depth-2-hover); }
+.chart-card h2, .chart-card__canvas-wrap { position: relative; z-index: 1; }
+
+/* ----------------------------------------------------------------
+   ENTRY SECTIONS, HISTORY SECTIONS — glass surfaces
+   ---------------------------------------------------------------- */
+.entry-section,
+.history-section {
+  background: var(--glass-bg-strong);
+  backdrop-filter: blur(var(--glass-blur));
+  -webkit-backdrop-filter: blur(var(--glass-blur));
+  border: 1px solid var(--glass-border);
+  box-shadow: var(--depth-2);
+  transition: box-shadow 0.3s ease;
+}
+
+.entry-section:hover, .history-section:hover { box-shadow: var(--depth-2-hover); }
+
+.entry-tabs { background: color-mix(in srgb, var(--bg-subtle) 70%, transparent); }
+
+.entry-tab.is-active {
+  background: var(--glass-bg-strong);
+  box-shadow: inset 0 -2px 0 var(--accent);
+}
+
+/* ----------------------------------------------------------------
+   BUTTONS — 3D press + glow
+   ---------------------------------------------------------------- */
+.btn--primary {
+  background: linear-gradient(160deg, color-mix(in srgb, var(--accent) 92%, white 8%), var(--accent));
+  box-shadow: var(--depth-1), inset 0 1px 0 rgba(255, 255, 255, 0.25);
+}
+
+.btn--primary:hover {
+  box-shadow: var(--depth-2-hover), var(--glow-accent), inset 0 1px 0 rgba(255, 255, 255, 0.3);
+  transform: translateY(-2px);
+}
+
+.btn--primary:active {
+  transform: translateY(0);
+  box-shadow: var(--depth-1), inset 0 1px 4px rgba(0, 0, 0, 0.2);
+}
+
+.btn--ghost {
+  background: var(--glass-bg);
+  backdrop-filter: blur(8px);
+  -webkit-backdrop-filter: blur(8px);
+}
+
+.btn--ghost:hover { transform: translateY(-1px); box-shadow: var(--depth-1); }
+
+.btn--danger {
+  box-shadow: var(--depth-1), inset 0 1px 0 rgba(255, 255, 255, 0.2);
+}
+
+.btn--danger:hover {
+  box-shadow: var(--depth-2-hover), var(--glow-expense), inset 0 1px 0 rgba(255, 255, 255, 0.25);
+  transform: translateY(-2px);
+}
+
+/* ----------------------------------------------------------------
+   ROW ACTION BUTTONS, EMI STATUS, SORT BTN — micro 3D
+   ---------------------------------------------------------------- */
+.row-action-btn:hover { transform: translateY(-1px) scale(1.08); }
+
+.emi-status-btn { box-shadow: var(--depth-1); }
+.emi-status-btn.is-paid { box-shadow: var(--depth-1), var(--glow-income); }
+.emi-status-btn:hover { transform: translateY(-1px); }
+
+.sort-btn:hover { transform: translateY(-1px); box-shadow: var(--depth-1); }
+
+/* ----------------------------------------------------------------
+   MODALS — frosted glass overlay + 3D rise
+   ---------------------------------------------------------------- */
+.modal-overlay {
+  background: rgba(10, 8, 6, 0.5);
+  backdrop-filter: blur(4px);
+  -webkit-backdrop-filter: blur(4px);
+}
+
+.modal {
+  background: var(--glass-bg-strong);
+  backdrop-filter: blur(var(--glass-blur-strong)) saturate(1.3);
+  -webkit-backdrop-filter: blur(var(--glass-blur-strong)) saturate(1.3);
+  border: 1px solid var(--glass-border);
+  box-shadow: var(--depth-3);
+  animation: modal-rise 0.3s var(--ease-spring);
+}
+
+@keyframes modal-rise {
+  from { opacity: 0; transform: translateY(16px) scale(0.96); }
+  to { opacity: 1; transform: translateY(0) scale(1); }
+}
+
+/* ----------------------------------------------------------------
+   VIEW SWITCHER — glass pill with 3D active state
+   ---------------------------------------------------------------- */
+.view-switcher {
+  background: var(--glass-bg);
+  backdrop-filter: blur(10px);
+  -webkit-backdrop-filter: blur(10px);
+  border: 1px solid var(--glass-border);
+}
+
+.view-switch-btn.is-active {
+  background: var(--bg-elevated);
+  box-shadow: var(--depth-1);
+  transform: translateY(-1px);
+}
+
+/* ----------------------------------------------------------------
+   LOAN / TYPE / STATUS BADGES — depth + icon spacing
+   ---------------------------------------------------------------- */
+.loan-status-badge,
+.type-badge,
+.status-badge {
+  box-shadow: var(--depth-1);
+  transition: transform 0.2s var(--ease-out), box-shadow 0.2s ease;
+}
+
+.loan-status-badge.is-closed { box-shadow: var(--depth-1), var(--glow-income); }
+.type-badge.is-income { box-shadow: var(--depth-1), var(--glow-income); }
+.type-badge.is-expense { box-shadow: var(--depth-1), var(--glow-expense); }
+.status-badge.is-returned, .status-badge.is-repaid { box-shadow: var(--depth-1), var(--glow-income); }
+.status-badge.is-partial { box-shadow: var(--depth-1), var(--glow-expense); }
+
+/* ----------------------------------------------------------------
+   PLANNER / PROGRESS / COUNTDOWN / HEALTH / SCOREBOARD / GOAL CARDS
+   ---------------------------------------------------------------- */
+.planner-card,
+.progress-card,
+.health-score-card,
+.victory-card,
+.report-card {
+  background: var(--glass-bg-strong);
+  backdrop-filter: blur(var(--glass-blur));
+  -webkit-backdrop-filter: blur(var(--glass-blur));
+  border: 1px solid var(--glass-border);
+  box-shadow: var(--depth-2);
+  position: relative;
+  overflow: hidden;
+  transition: box-shadow 0.3s ease;
+}
+
+.planner-card::before,
+.progress-card::before,
+.health-score-card::before,
+.victory-card::before,
+.report-card::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(135deg, var(--surface-highlight) 0%, transparent 45%);
+  opacity: 0.4;
+  pointer-events: none;
+}
+
+.planner-card:hover, .progress-card:hover, .report-card:hover { box-shadow: var(--depth-2-hover); }
+
+.planner-card > *, .progress-card > *, .health-score-card > *, .victory-card > *, .report-card > * {
+  position: relative;
+  z-index: 1;
+}
+
+.planner-stat,
+.networth-stat,
+.scoreboard-tile {
+  background: var(--glass-bg);
+  backdrop-filter: blur(10px);
+  -webkit-backdrop-filter: blur(10px);
+  box-shadow: var(--depth-1);
+  transition: transform 0.3s var(--ease-spring), box-shadow 0.3s ease;
+}
+
+.planner-stat:hover, .networth-stat:hover, .scoreboard-tile:hover {
+  transform: translateY(-3px);
+  box-shadow: var(--depth-2-hover);
+}
+
+.progress-bar-track, .goal-card__bar-track, .badge-card, .scenario-card {
+  box-shadow: var(--depth-1);
+}
+
+.progress-bar-fill, .goal-card__bar-fill {
+  box-shadow: 0 0 12px -2px var(--income);
+}
+
+.scenario-card { transition: transform 0.3s var(--ease-spring), box-shadow 0.3s ease; }
+.scenario-card:hover { transform: translateY(-3px); box-shadow: var(--depth-2-hover); }
+.scenario-card.is-best { box-shadow: var(--depth-1), var(--glow-income); }
+.scenario-card.is-best:hover { box-shadow: var(--depth-2-hover), var(--glow-income); }
+
+.goal-card {
+  background: var(--glass-bg);
+  backdrop-filter: blur(10px);
+  -webkit-backdrop-filter: blur(10px);
+  transition: transform 0.3s var(--ease-spring), box-shadow 0.3s ease;
+}
+
+.goal-card:hover { transform: translateY(-3px); box-shadow: var(--depth-2-hover); }
+.goal-card.is-achieved { box-shadow: var(--depth-1), var(--glow-income); }
+.goal-card.is-achieved:hover { box-shadow: var(--depth-2-hover), var(--glow-income); }
+
+.badge-card { transition: transform 0.3s var(--ease-spring), box-shadow 0.3s ease, opacity 0.3s ease, filter 0.3s ease; }
+.badge-card.is-earned { box-shadow: var(--depth-1), var(--glow-income); }
+.badge-card.is-earned:hover { transform: translateY(-3px) scale(1.02); box-shadow: var(--depth-2-hover), var(--glow-income); }
+.badge-card__icon { color: var(--income); display: inline-flex; }
+.badge-card__icon .icon-svg { width: 26px; height: 26px; }
+.badge-card.is-locked .badge-card__icon { color: var(--ink-faint); }
+
+.health-score-card__ring {
+  box-shadow: var(--depth-1);
+  transition: box-shadow 0.3s ease;
+}
+
+.streak-card {
+  background: var(--glass-bg-strong);
+  backdrop-filter: blur(var(--glass-blur));
+  -webkit-backdrop-filter: blur(var(--glass-blur));
+  border: 1px solid var(--glass-border);
+  box-shadow: var(--depth-2);
+  transition: transform 0.3s var(--ease-spring), box-shadow 0.3s ease;
+}
+
+.streak-card:hover { transform: translateY(-3px); box-shadow: var(--depth-2-hover); }
+
+.streak-card__icon {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 44px;
+  height: 44px;
+  border-radius: 14px;
+  background: linear-gradient(145deg, var(--income-bg), var(--bg-elevated));
+  color: var(--income);
+  box-shadow: inset 0 1px 1px var(--surface-edge-light), inset 0 -1px 2px var(--surface-edge-dark);
+}
+
+.streak-card__icon .icon-svg { width: 22px; height: 22px; }
+
+.scoreboard-tile { animation: rise 0.4s var(--ease-out) backwards; }
+
+/* ----------------------------------------------------------------
+   COUNTDOWN CARD & MOTIVATION — glass over gradient
+   ---------------------------------------------------------------- */
+.countdown-card {
+  background: linear-gradient(135deg, var(--savings-bg), var(--income-bg)), var(--glass-bg);
+  backdrop-filter: blur(var(--glass-blur));
+  -webkit-backdrop-filter: blur(var(--glass-blur));
+  border: 1px solid var(--glass-border);
+  box-shadow: var(--depth-3);
+}
+
+.motivation-line {
+  background: var(--glass-bg);
+  backdrop-filter: blur(10px);
+  -webkit-backdrop-filter: blur(10px);
+  box-shadow: var(--depth-1);
+  transition: transform 0.25s var(--ease-spring);
+}
+
+.motivation-line:hover { transform: translateX(2px); }
+
+/* ----------------------------------------------------------------
+   TIMELINE — icon dots with glow
+   ---------------------------------------------------------------- */
+.timeline-item__dot {
+  box-shadow: 0 0 0 3px var(--bg-elevated), var(--depth-1);
+}
+
+.timeline-item__dot.is-closure { box-shadow: 0 0 0 3px var(--bg-elevated), var(--glow-income); }
+.timeline-item__dot.is-milestone { box-shadow: 0 0 0 3px var(--bg-elevated), var(--glow-savings); }
+
+/* ----------------------------------------------------------------
+   CELEBRATION MODAL — richer glass + glow emoji-replacement icon
+   ---------------------------------------------------------------- */
+.celebration-modal__emoji {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 64px;
+  height: 64px;
+  border-radius: 50%;
+  background: linear-gradient(145deg, var(--income-bg), var(--bg-elevated));
+  color: var(--income);
+  box-shadow: var(--depth-1), var(--glow-income);
+  margin: 0 0 8px;
+}
+
+.celebration-modal__emoji svg { width: 32px; height: 32px; }
+
+.celebration-modal__badge { box-shadow: var(--depth-1), var(--glow-income); }
+
+/* ----------------------------------------------------------------
+   DARK THEME REFINEMENTS — glass needs a touch more contrast at night
+   ---------------------------------------------------------------- */
+[data-theme="dark"] .summary-card::before,
+[data-theme="dark"] .insight-card::before,
+[data-theme="dark"] .chart-card::before,
+[data-theme="dark"] .planner-card::before,
+[data-theme="dark"] .progress-card::before,
+[data-theme="dark"] .health-score-card::before,
+[data-theme="dark"] .victory-card::before,
+[data-theme="dark"] .report-card::before {
+  opacity: 0.5;
+}
+
+[data-theme="dark"] .icon-plate,
+[data-theme="dark"] .insight-card__icon,
+[data-theme="dark"] .streak-card__icon,
+[data-theme="dark"] .celebration-modal__emoji {
+  background: linear-gradient(145deg, var(--bg-subtle), var(--bg-elevated));
+}
+
+/* ----------------------------------------------------------------
+   THEME TRANSITION — smooth cross-fade when toggling light/dark
+   ---------------------------------------------------------------- */
+.summary-card, .insight-card, .chart-card, .entry-section, .history-section,
+.planner-card, .progress-card, .health-score-card, .victory-card, .report-card,
+.streak-card, .goal-card, .badge-card, .scenario-card, .modal, .topbar,
+.planner-stat, .networth-stat, .scoreboard-tile, .motivation-line, .countdown-card {
+  transition: background-color 0.4s ease, border-color 0.4s ease, box-shadow 0.3s ease, transform 0.3s var(--ease-spring);
+}
+
+/* ----------------------------------------------------------------
+   REDUCED MOTION — respect existing global rule, also disable lifts
+   ---------------------------------------------------------------- */
+@media (prefers-reduced-motion: reduce) {
+  .summary-card:hover, .insight-card:hover, .chart-card:hover,
+  .planner-card:hover, .planner-stat:hover, .networth-stat:hover,
+  .scoreboard-tile:hover, .goal-card:hover, .streak-card:hover,
+  .scenario-card:hover, .badge-card.is-earned:hover, .icon-btn:hover,
+  .btn--primary:hover, .btn--danger:hover {
+    transform: none;
+  }
+}
+
+/* ----------------------------------------------------------------
+   RESPONSIVE — back off blur cost slightly on small screens
+   ---------------------------------------------------------------- */
+@media (max-width: 720px) {
+  .topbar, .summary-card, .chart-card, .entry-section, .history-section,
+  .planner-card, .progress-card, .health-score-card, .victory-card,
+  .report-card, .streak-card, .goal-card, .modal, .countdown-card {
+    backdrop-filter: blur(10px);
+    -webkit-backdrop-filter: blur(10px);
+  }
+}
+
+/* ----------------------------------------------------------------
+   SECTION ICON PLATE — used in h2 headers across Planning/Achievements
+   ---------------------------------------------------------------- */
+.section-icon {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 30px;
+  height: 30px;
+  border-radius: 10px;
+  margin-right: 10px;
+  vertical-align: -8px;
+  background: linear-gradient(145deg, var(--bg-subtle), var(--bg-elevated));
+  box-shadow: inset 0 1px 1px var(--surface-edge-light), inset 0 -1px 2px var(--surface-edge-dark), var(--depth-1);
+  color: var(--accent);
+}
+
+.section-icon svg {
+  width: 16px;
+  height: 16px;
+  fill: none;
+  stroke: currentColor;
+}
+
+/* ====================================================================
+   ====================================================================
+   V5 — LOADING SPINNER, LOGO, HAMBURGER NAV, MOBILE DRAWER, FOOTER
+   ==================================================================== 
+   ==================================================================== */
+
+/* ----------------------------------------------------------------
+   LOADING OVERLAY
+   Shown full-screen on first paint, removed once init() completes.
+   Yellow + black/charcoal spinner per request, independent of the
+   light/dark theme variables so it looks identical either way and
+   never flashes the wrong theme before CSS variables resolve.
+   ---------------------------------------------------------------- */
+.loading-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 1000;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 20px;
+  background: #141516;
+  transition: opacity 0.4s ease, visibility 0.4s ease;
+}
+
+.loading-overlay.is-hidden {
+  opacity: 0;
+  visibility: hidden;
+  pointer-events: none;
+}
+
+.loading-spinner {
+  position: relative;
+  width: 64px;
+  height: 64px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.loading-spinner__ring {
+  position: absolute;
+  inset: 0;
+  width: 64px;
+  height: 64px;
+  transform: rotate(-90deg);
+}
+
+.loading-spinner__track {
+  fill: none;
+  stroke: rgba(255, 255, 255, 0.12);
+  stroke-width: 3;
+}
+
+.loading-spinner__arc {
+  fill: none;
+  stroke: #F4C430;
+  stroke-width: 3;
+  stroke-linecap: round;
+  stroke-dasharray: 126;
+  stroke-dashoffset: 95;
+  transform-origin: center;
+  animation: spinner-rotate 1.1s linear infinite;
+}
+
+@keyframes spinner-rotate {
+  to { transform: rotate(360deg); }
+}
+
+.loading-spinner__mark {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 34px;
+  height: 34px;
+  color: #F4C430;
+  animation: spinner-pulse 1.6s ease-in-out infinite;
+}
+
+.loading-spinner__mark svg { width: 100%; height: 100%; }
+
+@keyframes spinner-pulse {
+  0%, 100% { opacity: 0.6; transform: scale(0.94); }
+  50% { opacity: 1; transform: scale(1); }
+}
+
+.loading-overlay__label {
+  font-family: var(--font-body);
+  font-size: 13px;
+  font-weight: 600;
+  letter-spacing: 0.03em;
+  color: rgba(255, 255, 255, 0.7);
+  margin: 0;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .loading-spinner__arc { animation: none; }
+  .loading-spinner__mark { animation: none; }
+}
+
+/* ----------------------------------------------------------------
+   HAMBURGER BUTTON (mobile only)
+   ---------------------------------------------------------------- */
+.hamburger-btn {
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
+  width: 40px;
+  height: 40px;
+  border: 1px solid var(--hairline-strong);
+  background: var(--bg-elevated);
+  border-radius: var(--radius-md);
+  box-shadow: var(--depth-1);
+  flex-shrink: 0;
+  order: 0;
+}
+
+.hamburger-btn:hover { box-shadow: var(--depth-2-hover); transform: translateY(-1px); }
+.hamburger-btn:active { transform: translateY(0); }
+
+.hamburger-btn__line {
+  display: block;
+  width: 18px;
+  height: 2px;
+  border-radius: 2px;
+  background: var(--ink);
+  transition: transform 0.3s var(--ease-spring), opacity 0.2s ease;
+}
+
+.hamburger-btn[aria-expanded="true"] .hamburger-btn__line:nth-child(1) {
+  transform: translateY(6px) rotate(45deg);
+}
+.hamburger-btn[aria-expanded="true"] .hamburger-btn__line:nth-child(2) {
+  opacity: 0;
+}
+.hamburger-btn[aria-expanded="true"] .hamburger-btn__line:nth-child(3) {
+  transform: translateY(-6px) rotate(-45deg);
+}
+
+/* ----------------------------------------------------------------
+   MOBILE NAV DRAWER
+   ---------------------------------------------------------------- */
+.nav-drawer-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 60;
+  background: rgba(10, 8, 6, 0.5);
+  backdrop-filter: blur(2px);
+  -webkit-backdrop-filter: blur(2px);
+  opacity: 0;
+  transition: opacity 0.3s ease;
+}
+
+.nav-drawer-backdrop.is-open { opacity: 1; }
+
+.nav-drawer {
+  position: fixed;
+  top: 0;
+  left: 0;
+  bottom: 0;
+  z-index: 61;
+  width: min(320px, 84vw);
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  background: var(--glass-bg-strong);
+  backdrop-filter: blur(var(--glass-blur-strong)) saturate(1.4);
+  -webkit-backdrop-filter: blur(var(--glass-blur-strong)) saturate(1.4);
+  border-right: 1px solid var(--glass-border);
+  box-shadow: var(--depth-3);
+  transform: translateX(-100%);
+  transition: transform 0.35s var(--ease-spring);
+  overflow-y: auto;
+  padding-bottom: 24px;
+}
+
+.nav-drawer.is-open { transform: translateX(0); }
+
+.nav-drawer__header {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 20px 18px;
+  border-bottom: 1px solid var(--hairline);
+  position: relative;
+}
+
+.nav-drawer__header .brand-text { flex: 1; }
+
+.nav-drawer__close {
+  width: 32px;
+  height: 32px;
+  flex-shrink: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border: 1px solid var(--hairline-strong);
+  background: var(--bg-elevated);
+  border-radius: var(--radius-sm);
+  color: var(--ink-soft);
+}
+
+.nav-drawer__close svg { width: 16px; height: 16px; }
+.nav-drawer__close:hover { color: var(--accent); border-color: var(--accent); transform: rotate(90deg); }
+
+.nav-drawer__section {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  padding: 16px 18px;
+  border-bottom: 1px solid var(--hairline);
+}
+
+.nav-drawer__section:last-child { border-bottom: none; }
+
+.nav-drawer__section-label {
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--ink-faint);
+  margin-bottom: 6px;
+}
+
+.nav-drawer__link {
+  display: block;
+  width: 100%;
+  text-align: left;
+  padding: 11px 12px;
+  border: none;
+  background: transparent;
+  border-radius: var(--radius-sm);
+  font-size: 14.5px;
+  font-weight: 600;
+  color: var(--ink-soft);
+}
+
+.nav-drawer__link:hover { background: var(--bg-subtle); color: var(--ink); }
+
+.nav-drawer__link.is-active {
+  background: var(--accent);
+  color: #FFFFFF;
+  box-shadow: var(--depth-1), var(--glow-accent);
+}
+
+.month-control--drawer { width: 100%; }
+.month-control--drawer select { flex: 1; min-width: 0; }
+
+/* Lock page scroll while the drawer is open */
+body.nav-drawer-open { overflow: hidden; }
+
+/* ----------------------------------------------------------------
+   RESPONSIVE TOPBAR — mobile hamburger / centered logo / theme toggle
+   ---------------------------------------------------------------- */
+@media (max-width: 880px) {
+  .topbar {
+    padding: 12px 16px;
+    justify-content: space-between;
+  }
+
+  .hamburger-btn { display: flex; order: 0; }
+
+  /* Logo moves to the visual center between hamburger and theme toggle */
+  .topbar__brand {
+    order: 1;
+    position: absolute;
+    left: 50%;
+    transform: translateX(-50%);
+  }
+
+  .topbar__brand .brand-text p { display: none; }
+  .brand-text h1 { font-size: 18px; }
+  .brand-mark { width: 34px; height: 34px; }
+  .brand-mark svg { width: 19px; height: 19px; }
+
+  /* Desktop nav controls hide — they live in the drawer now */
+  .topbar__controls { display: none; }
+
+  .theme-toggle { order: 2; margin-left: auto; }
+}
+
+@media (max-width: 420px) {
+  .topbar { padding: 10px 12px; }
+  .brand-mark { width: 30px; height: 30px; }
+  .brand-mark svg { width: 17px; height: 17px; }
+  .brand-text h1 { font-size: 16px; }
+}
+
+/* ====================================================================
+   ====================================================================
+   V5 — COMPREHENSIVE MOBILE PASS
+   Catches remaining small-screen edge cases across every component,
+   on top of the targeted responsive rules already in place above.
+   ==================================================================== 
+   ==================================================================== */
+
+@media (max-width: 600px) {
+  .app { padding: 16px 14px 0; gap: 20px; }
+
+  /* Celebration / milestone modal: stack the two stat blocks instead of
+     side-by-side once the modal gets narrow enough to risk wrapping mid-word */
+  .celebration-modal__stats { gap: 16px; }
+  .celebration-modal { padding: 20px; }
+
+  /* Health score card: ring + text already stack at 900px, tighten further */
+  .health-score-card { padding: 18px; gap: 16px; }
+  .health-score-card__ring { width: 88px; height: 88px; }
+  .health-score-card__number { font-size: 24px; }
+
+  /* Scoreboard / streak / badge tiles: allow 2-up at minimum rather than
+     forcing single-column too early, since these tiles are short */
+  .scoreboard { grid-template-columns: repeat(2, 1fr); }
+  .streaks-grid { grid-template-columns: 1fr; }
+  .badges-grid { grid-template-columns: repeat(2, 1fr); }
+
+  /* Section icon + heading: shrink slightly so long headings don't wrap
+     awkwardly around the icon plate on narrow screens */
+  .section-icon { width: 26px; height: 26px; margin-right: 8px; vertical-align: -7px; }
+  .section-icon svg { width: 14px; height: 14px; }
+
+  /* Insight cards: keep 2-up as long as possible, drop to 1 only below 420px */
+  .insights-grid { grid-template-columns: 1fr 1fr; }
+
+  /* Chart cards: shorten canvas height so two stacked charts don't force
+     excessive scrolling on short mobile viewports */
+  .chart-card__canvas-wrap { height: 200px; }
+
+  /* Victory list / timeline: tighten padding */
+  .victory-card, .timeline, .entry-section, .history-section, .report-card,
+  .planner-card, .progress-card { padding: 16px; }
+
+  .timeline { padding: 0 16px 16px; }
+  .goals-grid, .badges-grid { padding: 0 16px 16px; }
+
+  /* Year-end review tiles: 2-up instead of auto-fit's potential single column */
+  .report-card__grid { grid-template-columns: repeat(2, 1fr); }
+
+  /* Drawer-mirrored "add month" button + month select: full width, larger
+     tap targets for touch */
+  .month-control--drawer select { font-size: 14px; padding: 10px 6px; }
+  .month-nav-btn { width: 38px; height: 40px; }
+
+  /* Footer: tighten spacing, full-width link tap targets */
+  .app-footer { border-radius: var(--radius-md) var(--radius-md) 0 0; }
+  .app-footer__link { padding: 8px 0; font-size: 14px; }
+}
+
+@media (max-width: 420px) {
+  .insights-grid { grid-template-columns: 1fr; }
+  .scoreboard { grid-template-columns: 1fr 1fr; }
+  .badges-grid { grid-template-columns: 1fr; }
+  .report-card__grid { grid-template-columns: 1fr; }
+  .celebration-modal__stats { flex-direction: column; align-items: center; gap: 10px; }
+  .countdown-stat__value { font-size: 24px; }
+  .health-score-card { flex-direction: column; }
+}
+
+/* Larger touch targets across the board on touch devices — buttons that
+   were sized for mouse pointers get a comfortable minimum tap area */
+@media (hover: none) and (pointer: coarse) {
+  .row-action-btn, .icon-btn, .month-nav-btn, .hamburger-btn,
+  .nav-drawer__close, .emi-status-btn {
+    min-height: 38px;
+    min-width: 38px;
+  }
+
+  .nav-drawer__link { padding: 13px 12px; }
+  .app-footer__link { padding: 9px 0; }
+}

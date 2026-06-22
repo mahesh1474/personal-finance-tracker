@@ -1,0 +1,1270 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Ledger — Personal Finance Tracker</title>
+<meta name="description" content="A simple, private, offline-first monthly finance tracker. Your data never leaves your browser." />
+
+<!-- Favicons -->
+<link rel="icon" href="assets/favicon.ico" sizes="32x32" />
+<link rel="icon" type="image/svg+xml" href="assets/logo.svg" />
+<link rel="icon" type="image/png" sizes="16x16" href="assets/favicon-16.png" />
+<link rel="icon" type="image/png" sizes="32x32" href="assets/favicon-32.png" />
+<link rel="icon" type="image/png" sizes="48x48" href="assets/favicon-48.png" />
+<link rel="apple-touch-icon" sizes="180x180" href="assets/favicon-180.png" />
+<link rel="manifest" href="manifest.json" />
+<meta name="theme-color" content="#FAF8F3" media="(prefers-color-scheme: light)" />
+<meta name="theme-color" content="#0F1012" media="(prefers-color-scheme: dark)" />
+
+<!-- Font: Poppins, used for all display, body, and tabular/mono-style text -->
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700&display=swap" rel="stylesheet">
+
+<!-- Chart.js for the pie + bar charts -->
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.5.1/dist/chart.umd.min.js"></script>
+
+<link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+
+<noscript>
+  <div style="position:fixed; inset:0; z-index:1001; display:flex; align-items:center; justify-content:center; background:#FAF8F3; color:#2B2722; font-family:'Poppins',sans-serif; text-align:center; padding:24px;">
+    <div>
+      <h1 style="font-family:'Poppins',sans-serif; margin-bottom:8px;">Ledger needs JavaScript</h1>
+      <p>This app runs entirely in your browser and stores data locally — please enable JavaScript to use it.</p>
+    </div>
+  </div>
+</noscript>
+
+<!-- ============================= -->
+<!-- LOADING OVERLAY (shown until init() completes) -->
+<!-- ============================= -->
+<div class="loading-overlay" id="loadingOverlay" aria-live="polite" aria-label="Loading Ledger">
+  <div class="loading-spinner" role="status">
+    <svg viewBox="0 0 48 48" class="loading-spinner__ring">
+      <circle cx="24" cy="24" r="20" class="loading-spinner__track"/>
+      <circle cx="24" cy="24" r="20" class="loading-spinner__arc"/>
+    </svg>
+    <span class="loading-spinner__mark" aria-hidden="true">
+      <svg viewBox="0 0 32 32" fill="none" xmlns="http://www.w3.org/2000/svg">
+        <path d="M16 9.5C13.9 8 10.9 7.2 8 7.2C7 7.2 6.1 7.3 5.3 7.5V22.7C6.1 22.5 7 22.4 8 22.4C10.9 22.4 13.9 23.2 16 24.7" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/>
+        <path d="M16 9.5C18.1 8 21.1 7.2 24 7.2C25 7.2 25.9 7.3 26.7 7.5V22.7C25.9 22.5 25 22.4 24 22.4C21.1 22.4 18.1 23.2 16 24.7" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/>
+        <path d="M16 9.5V24.7" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/>
+        <path d="M18.7 18.3L20.9 14.9L22.7 16.6L25.5 12.1" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+        <path d="M22.3 11.8L25.5 12.1L25.2 15.4" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+      </svg>
+    </span>
+  </div>
+  <p class="loading-overlay__label">Opening your ledger…</p>
+</div>
+<script>
+  // Belt-and-suspenders safety net independent of script.js: if the main
+  // script fails to load entirely (network failure, blocked CDN, etc.),
+  // this guarantees the overlay still disappears instead of permanently
+  // blocking the page.
+  setTimeout(function () {
+    var overlay = document.getElementById('loadingOverlay');
+    if (overlay && !overlay.hidden) {
+      overlay.classList.add('is-hidden');
+      setTimeout(function () { overlay.hidden = true; }, 450);
+    }
+  }, 6000);
+</script>
+
+<!-- ============================= -->
+<!-- TOP BAR                       -->
+<!-- ============================= -->
+<header class="topbar">
+  <!-- Mobile hamburger (hidden on desktop via CSS) -->
+  <button type="button" class="hamburger-btn" id="hamburgerBtn" aria-label="Open menu" aria-expanded="false" aria-controls="navDrawer">
+    <span class="hamburger-btn__line"></span>
+    <span class="hamburger-btn__line"></span>
+    <span class="hamburger-btn__line"></span>
+  </button>
+
+  <div class="topbar__brand">
+    <span class="brand-mark" aria-hidden="true">
+      <svg viewBox="0 0 32 32" fill="none" xmlns="http://www.w3.org/2000/svg">
+        <path d="M16 9.5C13.9 8 10.9 7.2 8 7.2C7 7.2 6.1 7.3 5.3 7.5V22.7C6.1 22.5 7 22.4 8 22.4C10.9 22.4 13.9 23.2 16 24.7" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/>
+        <path d="M16 9.5C18.1 8 21.1 7.2 24 7.2C25 7.2 25.9 7.3 26.7 7.5V22.7C25.9 22.5 25 22.4 24 22.4C21.1 22.4 18.1 23.2 16 24.7" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/>
+        <path d="M16 9.5V24.7" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/>
+        <path d="M18.7 18.3L20.9 14.9L22.7 16.6L25.5 12.1" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+        <path d="M22.3 11.8L25.5 12.1L25.2 15.4" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+      </svg>
+    </span>
+    <div class="brand-text">
+      <h1>Ledger</h1>
+      <p>Personal finance, kept simply</p>
+    </div>
+  </div>
+
+  <div class="topbar__controls">
+    <!-- View switcher: toggles between the original Finance Tracker and the new Loan Management module -->
+    <div class="view-switcher" role="tablist" aria-label="App section">
+      <button type="button" class="view-switch-btn is-active" id="viewFinanceBtn" data-view="finance" role="tab" aria-selected="true">Finance Tracker</button>
+      <button type="button" class="view-switch-btn" id="viewLoansBtn" data-view="loans" role="tab" aria-selected="false">Loan Management</button>
+      <button type="button" class="view-switch-btn" id="viewPlanningBtn" data-view="planning" role="tab" aria-selected="false">Planning</button>
+      <button type="button" class="view-switch-btn" id="viewAchievementsBtn" data-view="achievements" role="tab" aria-selected="false">Achievements</button>
+    </div>
+
+    <!-- Month selector: the central navigation device for the finance tracker view -->
+    <div class="month-control">
+      <button type="button" class="month-nav-btn" id="prevMonthBtn" aria-label="Previous month">‹</button>
+      <select id="monthSelector" aria-label="Select month"></select>
+      <button type="button" class="month-nav-btn" id="nextMonthBtn" aria-label="Next month">›</button>
+    </div>
+
+    <button type="button" class="icon-btn" id="addMonthBtn" title="Add a new month">
+      <span aria-hidden="true">+</span> Month
+    </button>
+  </div>
+
+  <!-- Theme toggle: always visible, far right on both desktop and mobile -->
+  <button type="button" class="icon-btn theme-toggle" id="themeToggle" title="Toggle dark mode" aria-label="Toggle dark mode">
+    <svg class="icon-sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"/></svg>
+    <svg class="icon-moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>
+  </button>
+</header>
+
+<!-- ============================= -->
+<!-- MOBILE NAV DRAWER + BACKDROP  -->
+<!-- ============================= -->
+<div class="nav-drawer-backdrop" id="navDrawerBackdrop" hidden></div>
+<nav class="nav-drawer" id="navDrawer" aria-label="App navigation" aria-hidden="true">
+  <div class="nav-drawer__header">
+    <span class="brand-mark" aria-hidden="true">
+      <svg viewBox="0 0 32 32" fill="none" xmlns="http://www.w3.org/2000/svg">
+        <path d="M16 9.5C13.9 8 10.9 7.2 8 7.2C7 7.2 6.1 7.3 5.3 7.5V22.7C6.1 22.5 7 22.4 8 22.4C10.9 22.4 13.9 23.2 16 24.7" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/>
+        <path d="M16 9.5C18.1 8 21.1 7.2 24 7.2C25 7.2 25.9 7.3 26.7 7.5V22.7C25.9 22.5 25 22.4 24 22.4C21.1 22.4 18.1 23.2 16 24.7" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/>
+        <path d="M16 9.5V24.7" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/>
+        <path d="M18.7 18.3L20.9 14.9L22.7 16.6L25.5 12.1" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+        <path d="M22.3 11.8L25.5 12.1L25.2 15.4" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+      </svg>
+    </span>
+    <div class="brand-text">
+      <h1>Ledger</h1>
+      <p>Personal finance, kept simply</p>
+    </div>
+    <button type="button" class="nav-drawer__close" id="navDrawerCloseBtn" aria-label="Close menu">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg>
+    </button>
+  </div>
+
+  <div class="nav-drawer__section">
+    <span class="nav-drawer__section-label">Sections</span>
+    <button type="button" class="nav-drawer__link is-active" id="drawerViewFinanceBtn" data-view="finance">Finance Tracker</button>
+    <button type="button" class="nav-drawer__link" id="drawerViewLoansBtn" data-view="loans">Loan Management</button>
+    <button type="button" class="nav-drawer__link" id="drawerViewPlanningBtn" data-view="planning">Planning</button>
+    <button type="button" class="nav-drawer__link" id="drawerViewAchievementsBtn" data-view="achievements">Achievements</button>
+  </div>
+
+  <div class="nav-drawer__section" id="drawerMonthSection">
+    <span class="nav-drawer__section-label">Month</span>
+    <div class="month-control month-control--drawer">
+      <button type="button" class="month-nav-btn" id="drawerPrevMonthBtn" aria-label="Previous month">‹</button>
+      <select id="drawerMonthSelector" aria-label="Select month"></select>
+      <button type="button" class="month-nav-btn" id="drawerNextMonthBtn" aria-label="Next month">›</button>
+    </div>
+    <button type="button" class="icon-btn" id="drawerAddMonthBtn" title="Add a new month" style="width: 100%; justify-content: center; margin-top: 8px;">
+      <span aria-hidden="true">+</span> Add month
+    </button>
+  </div>
+
+  <div class="nav-drawer__section">
+    <span class="nav-drawer__section-label">Data</span>
+    <button type="button" class="nav-drawer__link" id="drawerExportBtn">Export backup (JSON)</button>
+  </div>
+</nav>
+
+<main class="app">
+
+  <!-- ============================================================ -->
+  <!-- FINANCE TRACKER VIEW (original app — unchanged)               -->
+  <!-- ============================================================ -->
+  <div class="app-view is-active" id="financeView">
+
+  <!-- ============================= -->
+  <!-- SUMMARY CARDS                 -->
+  <!-- ============================= -->
+  <section class="summary" aria-label="Monthly summary">
+    <article class="summary-card summary-card--income">
+      <span class="summary-card__label"><svg class="icon-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 19V5M5 12l7-7 7 7"/></svg>Total Income</span>
+      <span class="summary-card__value" id="totalIncomeValue">₹0</span>
+      <span class="summary-card__meta" id="incomeCount">0 entries</span>
+    </article>
+
+    <article class="summary-card summary-card--expense">
+      <span class="summary-card__label"><svg class="icon-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 5v14M5 12l7 7 7-7"/></svg>Total Expenses</span>
+      <span class="summary-card__value" id="totalExpenseValue">₹0</span>
+      <span class="summary-card__meta" id="expenseCount">0 entries</span>
+    </article>
+
+    <article class="summary-card summary-card--savings">
+      <span class="summary-card__label"><svg class="icon-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12h18M3 12a9 9 0 0 1 18 0M3 12a9 9 0 0 0 18 0" /><circle cx="12" cy="12" r="1.5" fill="currentColor" stroke="none"/></svg>Net Savings</span>
+      <span class="summary-card__value" id="totalSavingsValue">₹0</span>
+      <span class="summary-card__meta" id="savingsRate">— of income</span>
+    </article>
+  </section>
+
+  <!-- ============================= -->
+  <!-- CHARTS                        -->
+  <!-- ============================= -->
+  <section class="charts" aria-label="Charts">
+    <article class="chart-card">
+      <h2>Expenses by Category</h2>
+      <div class="chart-card__canvas-wrap">
+        <canvas id="expensePieChart"></canvas>
+        <p class="chart-empty" id="pieEmptyState">No expenses logged for this month yet.</p>
+      </div>
+    </article>
+
+    <article class="chart-card">
+      <h2>Income vs Expense</h2>
+      <div class="chart-card__canvas-wrap">
+        <canvas id="incomeExpenseBarChart"></canvas>
+      </div>
+    </article>
+  </section>
+
+  <!-- ============================= -->
+  <!-- ENTRY FORMS (Income / Expense)-->
+  <!-- ============================= -->
+  <section class="entry-section" aria-label="Add entries">
+    <div class="entry-tabs">
+      <button type="button" class="entry-tab is-active" data-tab="income">Add Income</button>
+      <button type="button" class="entry-tab" data-tab="expense">Add Expense</button>
+    </div>
+
+    <!-- Income form -->
+    <form id="incomeForm" class="entry-form is-active" data-form="income">
+      <input type="hidden" id="incomeEditId" />
+      <div class="form-row">
+        <div class="field">
+          <label for="incomeDate">Date</label>
+          <input type="date" id="incomeDate" required />
+        </div>
+        <div class="field">
+          <label for="incomeSource">Source</label>
+          <select id="incomeSource" required>
+            <option value="" disabled selected>Select source</option>
+            <option value="Salary">Salary</option>
+            <option value="Bonus">Bonus</option>
+            <option value="Freelance">Freelance</option>
+            <option value="Interest">Interest</option>
+            <option value="Other Income">Other Income</option>
+          </select>
+        </div>
+        <div class="field">
+          <label for="incomeAmount">Amount (₹)</label>
+          <input type="number" id="incomeAmount" min="0" step="0.01" placeholder="0.00" required />
+        </div>
+        <div class="field field--grow">
+          <label for="incomeNotes">Notes</label>
+          <input type="text" id="incomeNotes" placeholder="Optional note" />
+        </div>
+      </div>
+      <div class="form-actions">
+        <button type="submit" class="btn btn--primary" id="incomeSubmitBtn">Add Income</button>
+        <button type="button" class="btn btn--ghost" id="incomeCancelBtn" hidden>Cancel edit</button>
+      </div>
+    </form>
+
+    <!-- Expense form -->
+    <form id="expenseForm" class="entry-form" data-form="expense">
+      <input type="hidden" id="expenseEditId" />
+      <div class="form-row">
+        <div class="field">
+          <label for="expenseDate">Date</label>
+          <input type="date" id="expenseDate" required />
+        </div>
+        <div class="field">
+          <label for="expenseCategory">Category</label>
+          <select id="expenseCategory" required>
+            <option value="" disabled selected>Select category</option>
+            <option value="Food">Food</option>
+            <option value="Fuel">Fuel</option>
+            <option value="Mobile">Mobile</option>
+            <option value="Internet">Internet</option>
+            <option value="Family">Family</option>
+            <option value="Shopping">Shopping</option>
+            <option value="Medical">Medical</option>
+            <option value="Travel">Travel</option>
+            <option value="Miscellaneous">Miscellaneous</option>
+          </select>
+        </div>
+        <div class="field">
+          <label for="expenseAmount">Amount (₹)</label>
+          <input type="number" id="expenseAmount" min="0" step="0.01" placeholder="0.00" required />
+        </div>
+        <div class="field field--grow">
+          <label for="expenseDescription">Description</label>
+          <input type="text" id="expenseDescription" placeholder="Optional description" />
+        </div>
+      </div>
+      <div class="form-actions">
+        <button type="submit" class="btn btn--primary" id="expenseSubmitBtn">Add Expense</button>
+        <button type="button" class="btn btn--ghost" id="expenseCancelBtn" hidden>Cancel edit</button>
+      </div>
+    </form>
+  </section>
+
+  <!-- ============================= -->
+  <!-- TRANSACTION HISTORY           -->
+  <!-- ============================= -->
+  <section class="history-section" aria-label="Transaction history">
+    <div class="history-header">
+      <h2>Transaction History</h2>
+      <div class="history-controls">
+        <input type="search" id="searchInput" placeholder="Search notes, category, source…" aria-label="Search transactions" />
+        <select id="filterType" aria-label="Filter by type">
+          <option value="all">All Types</option>
+          <option value="income">Income Only</option>
+          <option value="expense">Expense Only</option>
+        </select>
+        <select id="filterCategory" aria-label="Filter by category">
+          <option value="all">All Categories</option>
+        </select>
+        <button type="button" class="sort-btn" id="sortDateBtn" title="Toggle sort order">
+          Date <span id="sortIcon">↓</span>
+        </button>
+      </div>
+    </div>
+
+    <div class="table-wrap">
+      <table class="history-table">
+        <thead>
+          <tr>
+            <th>Date</th>
+            <th>Type</th>
+            <th>Category / Source</th>
+            <th class="th-amount">Amount</th>
+            <th>Notes</th>
+            <th class="th-actions">Actions</th>
+          </tr>
+        </thead>
+        <tbody id="historyTableBody">
+          <!-- Rows injected by JS -->
+        </tbody>
+      </table>
+      <p class="table-empty" id="tableEmptyState">No transactions yet. Add your first income or expense above.</p>
+    </div>
+  </section>
+
+  </div> <!-- /#financeView -->
+
+  <!-- ============================================================ -->
+  <!-- LOAN MANAGEMENT VIEW (new)                                    -->
+  <!-- ============================================================ -->
+  <div class="app-view" id="loansView" hidden>
+
+    <!-- ============================= -->
+    <!-- DEBT DASHBOARD                -->
+    <!-- ============================= -->
+    <section class="summary debt-summary" aria-label="Debt summary">
+      <article class="summary-card summary-card--expense">
+        <span class="summary-card__label"><svg class="icon-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="7" width="18" height="12" rx="2"/><path d="M3 11h18M7 15h2"/></svg>Total Outstanding Debt</span>
+        <span class="summary-card__value" id="totalOutstandingValue">₹0</span>
+        <span class="summary-card__meta" id="activeLoanCount">0 active loans</span>
+      </article>
+
+      <article class="summary-card summary-card--savings">
+        <span class="summary-card__label"><svg class="icon-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 3"/></svg>Total Monthly EMI</span>
+        <span class="summary-card__value" id="totalMonthlyEmiValue">₹0</span>
+        <span class="summary-card__meta" id="emiLoanCount">across 0 loans</span>
+      </article>
+
+      <article class="summary-card summary-card--income">
+        <span class="summary-card__label"><svg class="icon-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6L9 17l-5-5"/></svg>Debt Paid So Far</span>
+        <span class="summary-card__value" id="debtPaidValue">₹0</span>
+        <span class="summary-card__meta" id="debtPaidMeta">since loans began</span>
+      </article>
+
+      <article class="summary-card">
+        <span class="summary-card__label"><svg class="icon-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 12A10 10 0 1 1 12 2"/><path d="M22 2 12 12"/></svg>Remaining Debt</span>
+        <span class="summary-card__value" id="remainingDebtValue">₹0</span>
+        <span class="summary-card__meta" id="closedLoanCount">0 loans closed</span>
+      </article>
+    </section>
+
+    <!-- ============================= -->
+    <!-- DEBT-FREE PROGRESS            -->
+    <!-- ============================= -->
+    <section class="progress-card" aria-label="Debt-free progress">
+      <div class="progress-card__header">
+        <h2>Debt-Free Progress</h2>
+        <span class="progress-card__percent" id="debtProgressPercent">0%</span>
+      </div>
+      <div class="progress-bar-track">
+        <div class="progress-bar-fill" id="debtProgressFill" style="width: 0%;"></div>
+      </div>
+      <div class="progress-card__labels">
+        <span>Started: <strong id="debtStartedValue">₹0</strong></span>
+        <span>Current: <strong id="debtCurrentValue">₹0</strong></span>
+        <span>Target: <strong>₹0</strong></span>
+      </div>
+    </section>
+
+    <!-- ============================= -->
+    <!-- FINANCIAL INSIGHTS            -->
+    <!-- ============================= -->
+    <section class="insights-grid" id="insightsGrid" aria-label="Financial insights">
+      <!-- Insight cards injected by JS -->
+    </section>
+
+    <!-- ============================= -->
+    <!-- MONTHLY FINANCIAL SUMMARY     -->
+    <!-- ============================= -->
+    <section class="chart-card monthly-summary-card" aria-label="Monthly financial summary">
+      <h2>Monthly Financial Summary <span class="muted-label" id="monthlySummaryMonthLabel"></span></h2>
+      <div class="monthly-summary-grid">
+        <div class="monthly-summary-row">
+          <span>Monthly Income</span>
+          <span class="cell-amount is-income" id="msIncome">₹0</span>
+        </div>
+        <div class="monthly-summary-row">
+          <span>Monthly Expenses</span>
+          <span class="cell-amount is-expense" id="msExpenses">₹0</span>
+        </div>
+        <div class="monthly-summary-row">
+          <span>Monthly EMIs</span>
+          <span class="cell-amount is-expense" id="msEmis">₹0</span>
+        </div>
+        <div class="monthly-summary-row monthly-summary-row--total">
+          <span>Monthly Surplus</span>
+          <span class="cell-amount" id="msSurplus">₹0</span>
+        </div>
+      </div>
+    </section>
+
+    <!-- ============================= -->
+    <!-- DEBT PROGRESS CHARTS          -->
+    <!-- ============================= -->
+    <section class="charts charts--three" aria-label="Debt charts">
+      <article class="chart-card">
+        <h2>Outstanding Debt Trend</h2>
+        <div class="chart-card__canvas-wrap">
+          <canvas id="debtTrendChart"></canvas>
+          <p class="chart-empty" id="debtTrendEmptyState">No debt history yet. Update an outstanding balance to start tracking.</p>
+        </div>
+      </article>
+
+      <article class="chart-card">
+        <h2>Loan Distribution</h2>
+        <div class="chart-card__canvas-wrap">
+          <canvas id="loanDistributionChart"></canvas>
+          <p class="chart-empty" id="loanDistributionEmptyState">No active loans yet.</p>
+        </div>
+      </article>
+
+      <article class="chart-card">
+        <h2>Debt Reduction Progress</h2>
+        <div class="chart-card__canvas-wrap">
+          <canvas id="debtReductionChart"></canvas>
+          <p class="chart-empty" id="debtReductionEmptyState">No debt reduction recorded yet.</p>
+        </div>
+      </article>
+    </section>
+
+    <!-- ============================= -->
+    <!-- ADD / EDIT LOAN FORM          -->
+    <!-- ============================= -->
+    <section class="entry-section" aria-label="Add loan">
+      <div class="entry-tabs">
+        <button type="button" class="entry-tab is-active" data-loan-tab="add">Add Loan</button>
+        <button type="button" class="entry-tab" data-loan-tab="emi">Track EMIs</button>
+      </div>
+
+      <form id="loanForm" class="entry-form is-active" data-form="loan">
+        <input type="hidden" id="loanEditId" />
+        <div class="form-row form-row--loan">
+          <div class="field">
+            <label for="loanName">Loan Name</label>
+            <input type="text" id="loanName" placeholder="e.g. Bike Loan" required />
+          </div>
+          <div class="field">
+            <label for="loanType">Loan Type</label>
+            <select id="loanType" required>
+              <option value="" disabled selected>Select type</option>
+              <option value="Gold Loan">Gold Loan</option>
+              <option value="Crop Loan">Crop Loan</option>
+              <option value="Personal Loan">Personal Loan</option>
+              <option value="Bike Loan">Bike Loan</option>
+              <option value="Home Loan">Home Loan</option>
+              <option value="App Loan">App Loan</option>
+              <option value="Other">Other</option>
+            </select>
+          </div>
+          <div class="field">
+            <label for="loanOriginalAmount">Original Amount (₹)</label>
+            <input type="number" id="loanOriginalAmount" min="0" step="0.01" placeholder="0.00" required />
+          </div>
+          <div class="field">
+            <label for="loanOutstandingAmount">Current Outstanding (₹)</label>
+            <input type="number" id="loanOutstandingAmount" min="0" step="0.01" placeholder="0.00" required />
+          </div>
+          <div class="field">
+            <label for="loanEmiAmount">Monthly EMI (₹)</label>
+            <input type="number" id="loanEmiAmount" min="0" step="0.01" placeholder="0.00" required />
+          </div>
+          <div class="field">
+            <label for="loanInterestRate">Interest Rate % (Optional)</label>
+            <input type="number" id="loanInterestRate" min="0" step="0.01" placeholder="e.g. 10.5" />
+          </div>
+          <div class="field">
+            <label for="loanStartDate">Loan Start Date</label>
+            <input type="date" id="loanStartDate" required />
+          </div>
+          <div class="field">
+            <label for="loanEndDate">Loan End Date</label>
+            <input type="date" id="loanEndDate" />
+          </div>
+          <div class="field field--grow">
+            <label for="loanNotes">Notes</label>
+            <input type="text" id="loanNotes" placeholder="Optional note" />
+          </div>
+        </div>
+        <div class="form-actions">
+          <button type="submit" class="btn btn--primary" id="loanSubmitBtn">Add Loan</button>
+          <button type="button" class="btn btn--ghost" id="loanCancelBtn" hidden>Cancel edit</button>
+        </div>
+      </form>
+
+      <!-- EMI tracking panel: lists this month's EMIs with paid/pending toggle -->
+      <div class="entry-form" data-form="emi">
+        <div class="emi-month-header">
+          <h3>EMIs for <span id="emiMonthLabel"></span></h3>
+          <span class="summary-card__meta" id="emiMonthTotals"></span>
+        </div>
+        <div class="emi-list" id="emiList">
+          <!-- EMI rows injected by JS -->
+        </div>
+        <p class="table-empty" id="emiEmptyState">No active loans to track EMIs for. Add a loan first.</p>
+      </div>
+    </section>
+
+    <!-- ============================= -->
+    <!-- ACTIVE LOANS TABLE            -->
+    <!-- ============================= -->
+    <section class="history-section" aria-label="Active loans">
+      <div class="history-header">
+        <h2>Active Loans</h2>
+      </div>
+      <div class="table-wrap">
+        <table class="history-table">
+          <thead>
+            <tr>
+              <th>Loan Name</th>
+              <th>Type</th>
+              <th class="th-amount">Original</th>
+              <th class="th-amount">Outstanding</th>
+              <th class="th-amount">EMI</th>
+              <th>Rate</th>
+              <th>End Date</th>
+              <th class="th-actions">Actions</th>
+            </tr>
+          </thead>
+          <tbody id="loansTableBody">
+            <!-- Rows injected by JS -->
+          </tbody>
+        </table>
+        <p class="table-empty" id="loansEmptyState">No loans yet. Add your first loan above to start tracking your debt-free journey.</p>
+      </div>
+    </section>
+
+    <!-- ============================= -->
+    <!-- CLOSED LOANS                  -->
+    <!-- ============================= -->
+    <section class="history-section" aria-label="Closed loans">
+      <div class="history-header">
+        <h2>Closed Loans 🎉</h2>
+      </div>
+      <div class="table-wrap">
+        <table class="history-table">
+          <thead>
+            <tr>
+              <th>Loan Name</th>
+              <th>Type</th>
+              <th class="th-amount">Original Amount</th>
+              <th>Closed On</th>
+              <th>Notes</th>
+            </tr>
+          </thead>
+          <tbody id="closedLoansTableBody">
+            <!-- Rows injected by JS -->
+          </tbody>
+        </table>
+        <p class="table-empty" id="closedLoansEmptyState">No loans closed yet — keep going!</p>
+      </div>
+    </section>
+
+  </div> <!-- /#loansView -->
+
+  <!-- ============================================================ -->
+  <!-- PLANNING VIEW (v3 addition)                                  -->
+  <!-- ============================================================ -->
+  <div class="app-view" id="planningView" hidden>
+
+    <!-- ============================= -->
+    <!-- DEBT-FREE PLANNER             -->
+    <!-- ============================= -->
+    <section class="planner-card" aria-label="Debt-Free Planner">
+      <div class="planner-card__header">
+        <h2><span class="section-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M14.5 9.5 10 14l-1.5 1.5L14.5 9.5z"/></svg></span>Debt-Free Planner</h2>
+        <p class="muted-label">Project when your current loans will be fully paid off.</p>
+      </div>
+
+      <div class="planner-grid">
+        <div class="field">
+          <label for="plannerTotalDebt">Current Total Outstanding Debt (₹)</label>
+          <input type="number" id="plannerTotalDebt" min="0" step="0.01" placeholder="Auto-filled from active loans" />
+        </div>
+        <div class="field">
+          <label for="plannerMonthlyEmi">Total Monthly EMI (₹)</label>
+          <input type="number" id="plannerMonthlyEmi" min="0" step="0.01" placeholder="Auto-filled from active loans" />
+        </div>
+        <div class="field">
+          <label for="plannerExtraPayment">Extra Monthly Payment (₹)</label>
+          <input type="number" id="plannerExtraPayment" min="0" step="0.01" placeholder="0.00" />
+        </div>
+      </div>
+
+      <div class="planner-result" id="plannerResult">
+        <!-- Injected by JS -->
+      </div>
+    </section>
+
+    <!-- ============================= -->
+    <!-- WHAT-IF SCENARIO SIMULATOR    -->
+    <!-- ============================= -->
+    <section class="planner-card" aria-label="What-If Scenario Simulator">
+      <div class="planner-card__header">
+        <h2><span class="section-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12h4l2 8 4-16 2 8h6"/></svg></span>What-If Scenario Simulator</h2>
+        <p class="muted-label">Compare repayment speed across three extra-payment strategies.</p>
+      </div>
+
+      <div class="scenario-inputs" id="scenarioInputs">
+        <!-- Injected by JS: 3 editable extra-payment amounts -->
+      </div>
+
+      <div class="scenario-cards" id="scenarioCards">
+        <!-- Injected by JS -->
+      </div>
+    </section>
+
+    <!-- ============================= -->
+    <!-- RECEIVABLES (Money Owed To Me)-->
+    <!-- ============================= -->
+    <section class="entry-section" aria-label="Receivables">
+      <div class="history-header">
+        <h2><span class="section-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 7H6a2 2 0 0 1 0-4h11v4"/><path d="M3 5v14a2 2 0 0 0 2 2h16v-8H5a2 2 0 0 1 0-4h16v-4"/></svg></span>Receivables <span class="muted-label">— money owed to you</span></h2>
+      </div>
+
+      <div class="summary receivables-summary">
+        <article class="summary-card summary-card--income">
+          <span class="summary-card__label"><svg class="icon-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 7H6a2 2 0 0 1 0-4h11v4"/><path d="M3 5v14a2 2 0 0 0 2 2h16v-8H5a2 2 0 0 1 0-4h16v-4"/></svg>Total Receivable</span>
+          <span class="summary-card__value" id="totalReceivableValue">₹0</span>
+          <span class="summary-card__meta" id="receivableCount">0 entries</span>
+        </article>
+      </div>
+
+      <form id="receivableForm" class="entry-form is-active" data-form="receivable">
+        <input type="hidden" id="receivableEditId" />
+        <div class="form-row form-row--receivable">
+          <div class="field">
+            <label for="receivablePerson">Person Name</label>
+            <input type="text" id="receivablePerson" placeholder="e.g. Pushpa" required />
+          </div>
+          <div class="field">
+            <label for="receivableAmount">Amount Given (₹)</label>
+            <input type="number" id="receivableAmount" min="0" step="0.01" placeholder="0.00" required />
+          </div>
+          <div class="field">
+            <label for="receivableDateGiven">Date Given</label>
+            <input type="date" id="receivableDateGiven" required />
+          </div>
+          <div class="field">
+            <label for="receivableExpectedReturn">Expected Return Date</label>
+            <input type="date" id="receivableExpectedReturn" />
+          </div>
+          <div class="field">
+            <label for="receivableStatus">Status</label>
+            <select id="receivableStatus">
+              <option value="pending">Pending</option>
+              <option value="partial">Partially Returned</option>
+              <option value="returned">Fully Returned</option>
+            </select>
+          </div>
+          <div class="field field--grow">
+            <label for="receivableNotes">Notes</label>
+            <input type="text" id="receivableNotes" placeholder="Optional note" />
+          </div>
+        </div>
+        <div class="form-actions">
+          <button type="submit" class="btn btn--primary" id="receivableSubmitBtn">Add Receivable</button>
+          <button type="button" class="btn btn--ghost" id="receivableCancelBtn" hidden>Cancel edit</button>
+        </div>
+      </form>
+
+      <div class="history-controls receivables-controls">
+        <input type="search" id="receivableSearchInput" placeholder="Search by person or notes…" aria-label="Search receivables" />
+      </div>
+
+      <div class="table-wrap">
+        <table class="history-table">
+          <thead>
+            <tr>
+              <th>Person</th>
+              <th class="th-amount">Amount Given</th>
+              <th>Date Given</th>
+              <th>Expected Return</th>
+              <th>Status</th>
+              <th>Notes</th>
+              <th class="th-actions">Actions</th>
+            </tr>
+          </thead>
+          <tbody id="receivablesTableBody"></tbody>
+        </table>
+        <p class="table-empty" id="receivablesEmptyState">No receivables yet. Add money you've lent to track it here.</p>
+      </div>
+    </section>
+
+    <!-- ============================= -->
+    <!-- BORROWINGS (Money I Owe)      -->
+    <!-- ============================= -->
+    <section class="entry-section" aria-label="Personal Borrowings">
+      <div class="history-header">
+        <h2><span class="section-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 11l4-4 4 2 2-2 4 4-3 3-2-2-2 2-3-3"/><path d="M11 13l2 2 4-4 4 4-2 2"/></svg></span>Personal Borrowings <span class="muted-label">— money you owe to individuals</span></h2>
+      </div>
+
+      <div class="summary receivables-summary">
+        <article class="summary-card summary-card--expense">
+          <span class="summary-card__label"><svg class="icon-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 11l4-4 4 2 2-2 4 4-3 3-2-2-2 2-3-3"/><path d="M11 13l2 2 4-4 4 4-2 2"/></svg>Total Owed To Individuals</span>
+          <span class="summary-card__value" id="totalBorrowedValue">₹0</span>
+          <span class="summary-card__meta" id="borrowingCount">0 entries</span>
+        </article>
+      </div>
+
+      <form id="borrowingForm" class="entry-form is-active" data-form="borrowing">
+        <input type="hidden" id="borrowingEditId" />
+        <div class="form-row form-row--receivable">
+          <div class="field">
+            <label for="borrowingPerson">Person Name</label>
+            <input type="text" id="borrowingPerson" placeholder="e.g. Ramesh" required />
+          </div>
+          <div class="field">
+            <label for="borrowingAmount">Amount Borrowed (₹)</label>
+            <input type="number" id="borrowingAmount" min="0" step="0.01" placeholder="0.00" required />
+          </div>
+          <div class="field">
+            <label for="borrowingDateBorrowed">Date Borrowed</label>
+            <input type="date" id="borrowingDateBorrowed" required />
+          </div>
+          <div class="field">
+            <label for="borrowingDueDate">Due Date</label>
+            <input type="date" id="borrowingDueDate" />
+          </div>
+          <div class="field">
+            <label for="borrowingStatus">Status</label>
+            <select id="borrowingStatus">
+              <option value="pending">Pending</option>
+              <option value="partial">Partially Repaid</option>
+              <option value="repaid">Fully Repaid</option>
+            </select>
+          </div>
+          <div class="field field--grow">
+            <label for="borrowingNotes">Notes</label>
+            <input type="text" id="borrowingNotes" placeholder="Optional note" />
+          </div>
+        </div>
+        <div class="form-actions">
+          <button type="submit" class="btn btn--primary" id="borrowingSubmitBtn">Add Borrowing</button>
+          <button type="button" class="btn btn--ghost" id="borrowingCancelBtn" hidden>Cancel edit</button>
+        </div>
+      </form>
+
+      <div class="history-controls receivables-controls">
+        <input type="search" id="borrowingSearchInput" placeholder="Search by person or notes…" aria-label="Search borrowings" />
+      </div>
+
+      <div class="table-wrap">
+        <table class="history-table">
+          <thead>
+            <tr>
+              <th>Person</th>
+              <th class="th-amount">Amount Borrowed</th>
+              <th>Date Borrowed</th>
+              <th>Due Date</th>
+              <th>Status</th>
+              <th>Notes</th>
+              <th class="th-actions">Actions</th>
+            </tr>
+          </thead>
+          <tbody id="borrowingsTableBody"></tbody>
+        </table>
+        <p class="table-empty" id="borrowingsEmptyState">No personal borrowings recorded.</p>
+      </div>
+    </section>
+
+    <!-- ============================= -->
+    <!-- NET WORTH DASHBOARD           -->
+    <!-- ============================= -->
+    <section class="planner-card" aria-label="Net Worth Dashboard">
+      <div class="planner-card__header">
+        <h2><span class="section-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="7" width="18" height="12" rx="2"/><path d="M3 11h18M7 15h2"/></svg></span>Net Worth Dashboard</h2>
+        <p class="muted-label">Assets minus liabilities, tracked over time.</p>
+      </div>
+
+      <div class="planner-grid planner-grid--4">
+        <div class="field">
+          <label for="nwCashSavings">Cash Savings (₹)</label>
+          <input type="number" id="nwCashSavings" min="0" step="0.01" placeholder="0.00" />
+        </div>
+        <div class="field">
+          <label for="nwBankBalance">Bank Balance (₹)</label>
+          <input type="number" id="nwBankBalance" min="0" step="0.01" placeholder="0.00" />
+        </div>
+        <div class="field">
+          <label for="nwMutualFunds">Mutual Funds (₹)</label>
+          <input type="number" id="nwMutualFunds" min="0" step="0.01" placeholder="0.00" />
+        </div>
+        <div class="field">
+          <label for="nwInvestments">Other Investments (₹)</label>
+          <input type="number" id="nwInvestments" min="0" step="0.01" placeholder="0.00" />
+        </div>
+      </div>
+      <div class="form-actions">
+        <button type="button" class="btn btn--primary" id="nwSaveBtn">Save & Record Snapshot</button>
+      </div>
+
+      <div class="networth-breakdown" id="networthBreakdown">
+        <!-- Injected by JS -->
+      </div>
+    </section>
+
+    <!-- ============================= -->
+    <!-- FINANCIAL GOALS               -->
+    <!-- ============================= -->
+    <section class="entry-section" aria-label="Financial Goals">
+      <div class="history-header">
+        <h2><span class="section-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="5"/><circle cx="12" cy="12" r="1" fill="currentColor" stroke="none"/></svg></span>Goals</h2>
+      </div>
+
+      <form id="goalForm" class="entry-form is-active" data-form="goal">
+        <input type="hidden" id="goalEditId" />
+        <div class="form-row">
+          <div class="field field--grow">
+            <label for="goalName">Goal Name</label>
+            <input type="text" id="goalName" placeholder="e.g. Emergency Fund" required />
+          </div>
+          <div class="field">
+            <label for="goalTargetAmount">Target Amount (₹)</label>
+            <input type="number" id="goalTargetAmount" min="0" step="0.01" placeholder="0.00" required />
+          </div>
+          <div class="field">
+            <label for="goalCurrentAmount">Current Progress (₹)</label>
+            <input type="number" id="goalCurrentAmount" min="0" step="0.01" placeholder="0.00" />
+          </div>
+          <div class="field">
+            <label for="goalTargetDate">Target Date</label>
+            <input type="date" id="goalTargetDate" />
+          </div>
+        </div>
+        <div class="form-actions">
+          <button type="submit" class="btn btn--primary" id="goalSubmitBtn">Add Goal</button>
+          <button type="button" class="btn btn--ghost" id="goalCancelBtn" hidden>Cancel edit</button>
+        </div>
+      </form>
+
+      <div class="goals-grid" id="goalsGrid">
+        <!-- Injected by JS -->
+      </div>
+      <p class="table-empty" id="goalsEmptyState">No goals yet. Add one above — like becoming debt-free.</p>
+    </section>
+
+    <!-- ============================= -->
+    <!-- EMERGENCY FUND TRACKER        -->
+    <!-- ============================= -->
+    <section class="planner-card" aria-label="Emergency Fund Tracker">
+      <div class="planner-card__header">
+        <h2><span class="section-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l8 3v6c0 5-3.5 8-8 9-4.5-1-8-4-8-9V6z"/><path d="M9 12l2 2 4-4"/></svg></span>Emergency Fund</h2>
+        <p class="muted-label">A dedicated cushion, tracked separately from your goals.</p>
+      </div>
+
+      <div class="planner-grid">
+        <div class="field">
+          <label for="efTarget">Target Amount (₹)</label>
+          <input type="number" id="efTarget" min="0" step="0.01" placeholder="0.00" />
+        </div>
+        <div class="field">
+          <label for="efCurrent">Current Amount (₹)</label>
+          <input type="number" id="efCurrent" min="0" step="0.01" placeholder="0.00" />
+        </div>
+        <div class="form-actions" style="align-self:end;">
+          <button type="button" class="btn btn--primary" id="efSaveBtn">Save</button>
+        </div>
+      </div>
+
+      <div class="progress-card__header" style="margin-top:18px;">
+        <span class="muted-label" id="efAmountsLabel"></span>
+        <span class="progress-card__percent" id="efProgressPercent">0%</span>
+      </div>
+      <div class="progress-bar-track">
+        <div class="progress-bar-fill" id="efProgressFill" style="width: 0%;"></div>
+      </div>
+    </section>
+
+    <!-- ============================= -->
+    <!-- FINANCIAL HEALTH SCORE        -->
+    <!-- ============================= -->
+    <section class="health-score-card" aria-label="Financial Health Score">
+      <div class="health-score-card__ring" id="healthScoreRing">
+        <span class="health-score-card__number" id="healthScoreValue">0</span>
+        <span class="health-score-card__max">/100</span>
+      </div>
+      <div class="health-score-card__details">
+        <h2><span class="section-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 21s-7-4.5-9.5-9C1 8.5 2 5 5.5 4.5 8 4 10 5.5 12 8c2-2.5 4-4 6.5-3.5C21.9 5 23 8.5 21.5 12c-2.5 4.5-9.5 9-9.5 9z"/></svg></span>Financial Health Score</h2>
+        <span class="health-score-badge" id="healthScoreBadge">—</span>
+        <ul class="health-score-suggestions" id="healthScoreSuggestions"></ul>
+      </div>
+    </section>
+
+    <!-- ============================= -->
+    <!-- SMART INSIGHTS                -->
+    <!-- ============================= -->
+    <section class="insights-grid" id="smartInsightsGrid" aria-label="Smart insights">
+      <!-- Injected by JS -->
+    </section>
+
+    <!-- ============================= -->
+    <!-- ADVANCED ANALYTICS CHARTS     -->
+    <!-- ============================= -->
+    <section class="charts charts--three" aria-label="Advanced analytics">
+      <article class="chart-card">
+        <h2>Net Worth Trend</h2>
+        <div class="chart-card__canvas-wrap">
+          <canvas id="netWorthTrendChart"></canvas>
+          <p class="chart-empty" id="netWorthTrendEmptyState">Save a net worth snapshot to start tracking.</p>
+        </div>
+      </article>
+      <article class="chart-card">
+        <h2>Debt vs Assets</h2>
+        <div class="chart-card__canvas-wrap">
+          <canvas id="debtVsAssetsChart"></canvas>
+        </div>
+      </article>
+      <article class="chart-card">
+        <h2>Receivables Breakdown</h2>
+        <div class="chart-card__canvas-wrap">
+          <canvas id="receivablesBreakdownChart"></canvas>
+          <p class="chart-empty" id="receivablesBreakdownEmptyState">No receivables yet.</p>
+        </div>
+      </article>
+    </section>
+
+    <section class="charts" aria-label="Financial health trend">
+      <article class="chart-card" style="grid-column: 1 / -1;">
+        <h2>Monthly Financial Health Score</h2>
+        <div class="chart-card__canvas-wrap">
+          <canvas id="healthScoreTrendChart"></canvas>
+          <p class="chart-empty" id="healthScoreTrendEmptyState">Not enough history yet to chart a trend.</p>
+        </div>
+      </article>
+    </section>
+
+    <!-- ============================= -->
+    <!-- EXPORT & BACKUP               -->
+    <!-- ============================= -->
+    <section class="planner-card" aria-label="Export and backup">
+      <div class="planner-card__header">
+        <h2><span class="section-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M7 3h7l4 4v13a1 1 0 0 1-1 1H7a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1z"/><path d="M14 3v4h4M9 13h6M9 17h6"/></svg></span>Export & Backup</h2>
+        <p class="muted-label">Your data, in your hands.</p>
+      </div>
+      <div class="form-actions">
+        <button type="button" class="btn btn--primary" id="exportJsonBtn">Export All Data (JSON)</button>
+        <button type="button" class="btn btn--ghost" id="importJsonBtn">Import JSON Backup</button>
+        <button type="button" class="btn btn--ghost" id="downloadMonthlyReportBtn">Download Monthly Report</button>
+        <input type="file" id="importJsonInput" accept="application/json" hidden />
+      </div>
+    </section>
+
+  </div> <!-- /#planningView -->
+
+  <!-- ============================================================ -->
+  <!-- ACHIEVEMENTS VIEW (v3 addition)                               -->
+  <!-- ============================================================ -->
+  <div class="app-view" id="achievementsView" hidden>
+
+    <!-- ============================= -->
+    <!-- FINANCIAL FREEDOM COUNTDOWN   -->
+    <!-- ============================= -->
+    <section class="countdown-card" aria-label="Financial freedom countdown">
+      <div class="countdown-card__main">
+        <h2><span class="section-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 9h18M8 3v4M16 3v4"/></svg></span>Financial Freedom Countdown</h2>
+        <p class="muted-label" id="countdownDateLabel">Add loans and an extra payment in Planning to see your projection.</p>
+      </div>
+      <div class="countdown-card__stats">
+        <div class="countdown-stat">
+          <span class="countdown-stat__value" id="countdownDays">—</span>
+          <span class="countdown-stat__label">Days Remaining</span>
+        </div>
+        <div class="countdown-stat">
+          <span class="countdown-stat__value" id="countdownMonths">—</span>
+          <span class="countdown-stat__label">Months Remaining</span>
+        </div>
+        <div class="countdown-stat">
+          <span class="countdown-stat__value" id="countdownPercent">0%</span>
+          <span class="countdown-stat__label">Completed</span>
+        </div>
+      </div>
+    </section>
+
+    <!-- ============================= -->
+    <!-- PROGRESS MOTIVATION           -->
+    <!-- ============================= -->
+    <section class="motivation-banner" id="motivationBanner" aria-label="Progress motivation">
+      <!-- Injected by JS -->
+    </section>
+
+    <!-- ============================= -->
+    <!-- PERSONAL FINANCE SCOREBOARD   -->
+    <!-- ============================= -->
+    <section class="scoreboard" id="scoreboardGrid" aria-label="Personal finance scoreboard">
+      <!-- Injected by JS -->
+    </section>
+
+    <!-- ============================= -->
+    <!-- STREAKS                       -->
+    <!-- ============================= -->
+    <section class="streaks-grid" id="streaksGrid" aria-label="Streaks">
+      <!-- Injected by JS -->
+    </section>
+
+    <!-- ============================= -->
+    <!-- DEBT REDUCTION MILESTONES     -->
+    <!-- ============================= -->
+    <section class="entry-section" aria-label="Debt reduction milestones">
+      <div class="history-header">
+        <h2><span class="section-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="15" r="6"/><path d="M9 10.5 7 3h3l2 5M15 10.5 17 3h-3l-2 5"/></svg></span>Debt Reduction Milestones</h2>
+      </div>
+      <div class="badges-grid" id="badgesGrid">
+        <!-- Injected by JS -->
+      </div>
+    </section>
+
+    <!-- ============================= -->
+    <!-- MONTHLY VICTORY CARD          -->
+    <!-- ============================= -->
+    <section class="victory-card" aria-label="Monthly victory card">
+      <div class="history-header">
+        <h2><span class="section-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22c4-1 6-4 6-8 0-2-1-3-2-4 .3 2-.7 3-1.5 2.3C15 11 14 9 14 7c-3 1-6 4-6 8 0 .8.1 1.5.4 2.2C7.5 16 7 14.7 7 13c-1.3 1.3-2 3-2 5 0 2.2 3 4 7 4z"/></svg></span>Monthly Wins <span class="muted-label" id="victoryMonthLabel"></span></h2>
+      </div>
+      <ul class="victory-list" id="victoryList">
+        <!-- Injected by JS -->
+      </ul>
+    </section>
+
+    <!-- ============================= -->
+    <!-- DEBT-FREE JOURNEY TIMELINE    -->
+    <!-- ============================= -->
+    <section class="entry-section" aria-label="Debt-free journey timeline">
+      <div class="history-header">
+        <h2><span class="section-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M14.5 9.5 10 14l-1.5 1.5L14.5 9.5z"/></svg></span>Debt-Free Journey</h2>
+      </div>
+      <div class="timeline" id="journeyTimeline">
+        <!-- Injected by JS -->
+      </div>
+      <p class="table-empty" id="timelineEmptyState">Your journey will appear here as you close loans and hit milestones.</p>
+    </section>
+
+    <!-- ============================= -->
+    <!-- YEAR-END REVIEW               -->
+    <!-- ============================= -->
+    <section class="report-card" aria-label="Year-end review">
+      <div class="report-card__header">
+        <h2><span class="section-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M7 3h7l4 4v13a1 1 0 0 1-1 1H7a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1z"/><path d="M14 3v4h4M9 13h6M9 17h6"/></svg></span>Year-End Review</h2>
+        <select id="yearReviewSelector" aria-label="Select year"></select>
+      </div>
+      <div class="report-card__grid" id="yearReviewGrid">
+        <!-- Injected by JS -->
+      </div>
+      <p class="report-card__achievement" id="yearReviewAchievement"></p>
+    </section>
+
+  </div> <!-- /#achievementsView -->
+
+  <!-- ============================= -->
+  <!-- FOOTER (v5)                   -->
+  <!-- ============================= -->
+  <footer class="app-footer">
+    <div class="app-footer__top">
+      <div class="app-footer__brand">
+        <span class="brand-mark" aria-hidden="true">
+          <svg viewBox="0 0 32 32" fill="none" xmlns="http://www.w3.org/2000/svg">
+            <path d="M16 9.5C13.9 8 10.9 7.2 8 7.2C7 7.2 6.1 7.3 5.3 7.5V22.7C6.1 22.5 7 22.4 8 22.4C10.9 22.4 13.9 23.2 16 24.7" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/>
+            <path d="M16 9.5C18.1 8 21.1 7.2 24 7.2C25 7.2 25.9 7.3 26.7 7.5V22.7C25.9 22.5 25 22.4 24 22.4C21.1 22.4 18.1 23.2 16 24.7" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/>
+            <path d="M16 9.5V24.7" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/>
+            <path d="M18.7 18.3L20.9 14.9L22.7 16.6L25.5 12.1" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+            <path d="M22.3 11.8L25.5 12.1L25.2 15.4" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+          </svg>
+        </span>
+        <div class="brand-text">
+          <h2>Ledger</h2>
+          <p>Personal finance, kept simply</p>
+        </div>
+      </div>
+      <p class="app-footer__tagline">A private, offline-first companion for everyday budgeting and the long climb to debt-free — built to run entirely in your browser, with nothing tracked and nothing uploaded.</p>
+    </div>
+
+    <div class="app-footer__columns">
+      <div class="app-footer__col">
+        <span class="app-footer__col-label">Sections</span>
+        <button type="button" class="app-footer__link" data-footer-view="finance">Finance Tracker</button>
+        <button type="button" class="app-footer__link" data-footer-view="loans">Loan Management</button>
+        <button type="button" class="app-footer__link" data-footer-view="planning">Planning</button>
+        <button type="button" class="app-footer__link" data-footer-view="achievements">Achievements</button>
+      </div>
+
+      <div class="app-footer__col">
+        <span class="app-footer__col-label">Your data</span>
+        <p class="app-footer__note">Everything you enter is stored only in this browser's local storage. Nothing leaves your device, and there are no accounts or servers involved.</p>
+        <button type="button" id="exportDataBtn" class="app-footer__link">Export backup (JSON)</button>
+      </div>
+
+      <div class="app-footer__col">
+        <span class="app-footer__col-label">About</span>
+        <p class="app-footer__note">Ledger tracks income, expenses, loans, receivables, and net worth, and turns your debt payoff into a journey worth celebrating.</p>
+      </div>
+    </div>
+
+    <div class="app-footer__bottom">
+      <p>© <span id="footerYear"></span> Ledger. Built for clarity, not surveillance.</p>
+      <p class="app-footer__bottom-tag">No ads. No tracking. No accounts.</p>
+    </div>
+  </footer>
+
+</main>
+
+<!-- ============================= -->
+<!-- LOAN CLOSURE CELEBRATION MODAL (v3 addition) -->
+<!-- ============================= -->
+<div class="modal-overlay" id="celebrationModal" hidden>
+  <div class="modal celebration-modal" role="alertdialog" aria-modal="true" aria-labelledby="celebrationTitle">
+    <div class="celebration-modal__confetti" id="celebrationConfetti" aria-hidden="true"></div>
+    <span class="celebration-modal__emoji" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20l3-9M9 20l2-7M14 20l1-5"/><circle cx="17" cy="5" r="1.4" fill="currentColor" stroke="none"/><circle cx="20" cy="10" r="1" fill="currentColor" stroke="none"/><circle cx="13" cy="4" r="1" fill="currentColor" stroke="none"/></svg></span>
+    <h3 id="celebrationTitle">Loan Closed Successfully!</h3>
+    <p class="celebration-modal__loan-name" id="celebrationLoanName"></p>
+    <div class="celebration-modal__stats">
+      <div><span class="muted-label">Amount Cleared</span><strong id="celebrationAmount"></strong></div>
+      <div><span class="muted-label">Closure Date</span><strong id="celebrationDate"></strong></div>
+    </div>
+    <div class="celebration-modal__badge">🏆 Achievement Unlocked: Debt Slayer</div>
+    <div class="modal-actions">
+      <button type="button" class="btn btn--primary" id="celebrationCloseBtn">Keep Going</button>
+    </div>
+  </div>
+</div>
+
+<!-- ============================= -->
+<!-- MILESTONE BADGE TOAST (v3 addition) -->
+<!-- ============================= -->
+<div class="modal-overlay" id="milestoneModal" hidden>
+  <div class="modal celebration-modal" role="alertdialog" aria-modal="true" aria-labelledby="milestoneTitle">
+    <div class="celebration-modal__confetti" id="milestoneConfetti" aria-hidden="true"></div>
+    <span class="celebration-modal__emoji" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="15" r="6"/><path d="M9 10.5 7 3h3l2 5M15 10.5 17 3h-3l-2 5"/></svg></span>
+    <h3 id="milestoneTitle">Milestone Reached!</h3>
+    <p class="celebration-modal__loan-name" id="milestoneText"></p>
+    <div class="modal-actions">
+      <button type="button" class="btn btn--primary" id="milestoneCloseBtn">Nice!</button>
+    </div>
+  </div>
+</div>
+
+<!-- ============================= -->
+<!-- CONFIRM DELETE MODAL          -->
+<!-- ============================= -->
+<div class="modal-overlay" id="confirmModal" hidden>
+  <div class="modal" role="alertdialog" aria-modal="true" aria-labelledby="confirmModalTitle">
+    <h3 id="confirmModalTitle">Delete this entry?</h3>
+    <p id="confirmModalText">This action can't be undone.</p>
+    <div class="modal-actions">
+      <button type="button" class="btn btn--ghost" id="confirmCancelBtn">Cancel</button>
+      <button type="button" class="btn btn--danger" id="confirmDeleteBtn">Delete</button>
+    </div>
+  </div>
+</div>
+
+<!-- ============================= -->
+<!-- ADD MONTH MODAL               -->
+<!-- ============================= -->
+<div class="modal-overlay" id="addMonthModal" hidden>
+  <div class="modal" role="dialog" aria-modal="true" aria-labelledby="addMonthModalTitle">
+    <h3 id="addMonthModalTitle">Add a new month</h3>
+    <div class="field">
+      <label for="newMonthInput">Month</label>
+      <input type="month" id="newMonthInput" />
+    </div>
+    <div class="modal-actions">
+      <button type="button" class="btn btn--ghost" id="addMonthCancelBtn">Cancel</button>
+      <button type="button" class="btn btn--primary" id="addMonthConfirmBtn">Add Month</button>
+    </div>
+  </div>
+</div>
+
+<!-- ============================= -->
+<!-- UPDATE OUTSTANDING BALANCE MODAL (Loan Management) -->
+<!-- ============================= -->
+<div class="modal-overlay" id="updateOutstandingModal" hidden>
+  <div class="modal" role="dialog" aria-modal="true" aria-labelledby="updateOutstandingTitle">
+    <h3 id="updateOutstandingTitle">Update Outstanding Balance</h3>
+    <p id="updateOutstandingLoanName"></p>
+    <div class="field">
+      <label for="newOutstandingInput">New Outstanding Amount (₹)</label>
+      <input type="number" id="newOutstandingInput" min="0" step="0.01" placeholder="0.00" />
+    </div>
+    <div class="modal-actions">
+      <button type="button" class="btn btn--ghost" id="updateOutstandingCancelBtn">Cancel</button>
+      <button type="button" class="btn btn--primary" id="updateOutstandingConfirmBtn">Update</button>
+    </div>
+  </div>
+</div>
+
+<!-- ============================= -->
+<!-- GENERIC AMOUNT-UPDATE MODAL (v3 — Receivables / Borrowings / Goal progress) -->
+<!-- ============================= -->
+<div class="modal-overlay" id="amountUpdateModal" hidden>
+  <div class="modal" role="dialog" aria-modal="true" aria-labelledby="amountUpdateTitle">
+    <h3 id="amountUpdateTitle">Update Amount</h3>
+    <p id="amountUpdateSubtext"></p>
+    <div class="field">
+      <label for="amountUpdateInput" id="amountUpdateLabel">New Amount (₹)</label>
+      <input type="number" id="amountUpdateInput" min="0" step="0.01" placeholder="0.00" />
+    </div>
+    <div class="modal-actions">
+      <button type="button" class="btn btn--ghost" id="amountUpdateCancelBtn">Cancel</button>
+      <button type="button" class="btn btn--primary" id="amountUpdateConfirmBtn">Update</button>
+    </div>
+  </div>
+</div>
+
+<!-- ============================= -->
+<!-- IMPORT CONFIRM MODAL (v3)     -->
+<!-- ============================= -->
+<div class="modal-overlay" id="importConfirmModal" hidden>
+  <div class="modal" role="alertdialog" aria-modal="true" aria-labelledby="importConfirmTitle">
+    <h3 id="importConfirmTitle">Replace all data with this backup?</h3>
+    <p>This will overwrite everything currently stored in this browser — income, expenses, loans, goals, and achievements — with the contents of the selected file. This can't be undone.</p>
+    <div class="modal-actions">
+      <button type="button" class="btn btn--ghost" id="importConfirmCancelBtn">Cancel</button>
+      <button type="button" class="btn btn--danger" id="importConfirmProceedBtn">Replace Data</button>
+    </div>
+  </div>
+</div>
+
+<!-- Toast notification for quick feedback -->
+<div class="toast" id="toast" hidden></div>
+
+<script src="script.js"></script>
+</body>
+</html>
